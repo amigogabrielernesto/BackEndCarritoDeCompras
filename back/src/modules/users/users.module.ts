@@ -3,14 +3,15 @@ import { Module, NestModule, MiddlewareConsumer } from "@nestjs/common";
 import { UsersController } from "./users.controller";
 import { UsersService } from "./users.service";
 import { LoggerGlobal } from "../../middlewares/logger";
+import { UsersRepository } from "./users.repository";
 
 @Module({
-    providers: [UsersService],
+    providers: [UsersService, UsersRepository],
     controllers: [UsersController],
 })
 
 export class UsersModule implements NestModule{
     configure(consumer: MiddlewareConsumer) {
-        consumer.apply(LoggerGlobal).forRoutes("users")
+        consumer.apply(LoggerGlobal).forRoutes("/users")
     }
 }

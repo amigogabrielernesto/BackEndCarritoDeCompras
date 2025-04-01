@@ -8,6 +8,6 @@ constructor(private readonly usersService: UsersService) {}
 
     @Get()
     getUsers() {
-        return "Get all Users";
+        return this.usersService.getUsers();
     }
 }

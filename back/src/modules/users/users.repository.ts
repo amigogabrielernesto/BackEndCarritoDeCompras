@@ -1,0 +1,61 @@
+/* eslint-disable @typescript-eslint/require-await */
+/* eslint-disable prettier/prettier */
+import { Injectable } from "@nestjs/common";
+
+@Injectable()
+export class UsersRepository {
+     private users = [
+        {
+            id: 1,
+            email: "juan.perez@example.com",
+            name: "Juan Pérez",
+            password: "securePass123",
+            address: "Calle Falsa 123",
+            phone: "+54 9 11 1234-5678",
+            country: "Argentina",
+            city: "Buenos Aires"
+          },
+          {
+            id: 2,
+            email: "maria.lopez@example.com",
+            name: "María López",
+            password: "mariaSecure2024",
+            address: "Av. Siempre Viva 742",
+            phone: "+34 600 123 456",
+            country: "España",
+            city: "Madrid"
+          },
+          {
+            id: 3,
+            email: "carlos.gomez@example.com",
+            name: "Carlos Gómez",
+            password: "carlosSuperClave",
+            address: "Rua das Flores 56",
+            phone: "+55 11 99876-5432",
+            country: "Brasil",
+            city: "São Paulo"
+          },
+          {
+            id: 4,
+            email: "ana.torres@example.com",
+            name: "Ana Torres",
+            password: "anaPass789",
+            address: "Main Street 101",
+            phone: "+1 305-555-9876",
+            country: "Estados Unidos",
+            city: "Miami"
+          },
+          {
+            id: 5,
+            email: "roberto.martinez@example.com",
+            name: "Roberto Martínez",
+            password: "robertoClave999",
+            address: "Calle Central 50",
+            phone: "+52 55 1234-5678"
+            // No tiene país ni ciudad definidos
+          }
+        ];
+    async getUsers() {
+        return this.users
+    };
+}

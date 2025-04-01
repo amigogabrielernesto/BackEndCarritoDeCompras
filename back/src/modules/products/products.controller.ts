@@ -8,6 +8,6 @@ constructor(private readonly ProductsService: ProductsService) {}
 
     @Get()
     getProducts() {
-        return "Return all Products";
+        return this.ProductsService.getProducts();
     }
 }
