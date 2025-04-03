@@ -1,6 +1,7 @@
 /* eslint-disable prettier/prettier */
 import { Injectable } from "@nestjs/common"
 import { UsersRepository } from "./users.repository";
+import { Auth } from "../auth/auth.interface";
 
 @Injectable()
 export class UsersService {
@@ -24,6 +25,10 @@ export class UsersService {
 
     deleteUserById(id: number) {
         return this.usersRepository.deleteById(id);
+    }
+
+    userLogin(auth: Auth) {
+        return this.usersRepository.userLogin(auth);
     }
 }
 

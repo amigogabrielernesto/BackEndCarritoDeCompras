@@ -2,7 +2,7 @@
 import {Controller, Get, Post, Put, Delete, Param, Body,  HttpCode, UseGuards } from '@nestjs/common';
 import {UsersService} from './users.service';
 import { User } from './user.interface';
-import { AuthGuard } from '../../guards/auth.guards';
+import { AuthGuard } from '../auth/auth.guards';
 
 @Controller('users')
 export class UsersController {
@@ -10,6 +10,7 @@ export class UsersController {
 
     @Get()
     @HttpCode(200)
+    @UseGuards(AuthGuard)
     getUsers(): Promise<Omit<User, 'password'>[]> {
         return this.usersService.getUsers();
     }
@@ -29,12 +30,14 @@ export class UsersController {
     
     @Put(':id')
     @HttpCode(200)
+    @UseGuards(AuthGuard)
     modifyUserById(@Param('id') id:string, @Body() user ): Promise<number> {
         return this.usersService.modifyUserById(Number(id), user)
     }
 
     @Delete(':id')
     @HttpCode(200)
+    @UseGuards(AuthGuard)
     deleteUserById(@Param('id') id:string): Promise<number> {
         return this.usersService.deleteUserById(Number(id));
     }

@@ -2,6 +2,7 @@
 /* eslint-disable prettier/prettier */
 import { Injectable,  NotFoundException, BadRequestException } from "@nestjs/common";
 import { User } from "./user.interface";
+import { Auth } from "../auth/auth.interface";
 
 @Injectable()
 export class UsersRepository {
@@ -102,4 +103,11 @@ export class UsersRepository {
       return this.users[indice].id;;
     }
 
+    async userLogin(auth: Auth): Promise<boolean> {
+      const usuario = this.users.find(user => user.email === auth.email && user.password === auth.password);
+      if (!usuario) {
+        throw new BadRequestException('❌ Credenciales inválidas');
+      }
+      return true;
+    }
 }

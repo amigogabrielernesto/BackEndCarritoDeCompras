@@ -3,9 +3,11 @@ import { Module, NestModule, MiddlewareConsumer } from "@nestjs/common";
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { LoggerGlobal } from "../../middlewares/logger";
+import { UsersModule} from "../users/users.module";
 
 @Module({
-    providers: [AuthService],
+    imports: [UsersModule],
+    providers: [AuthService, ],
     controllers: [AuthController],
 })
 

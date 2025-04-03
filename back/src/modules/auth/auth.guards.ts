@@ -3,8 +3,13 @@ import { Request } from 'express';
 import { Observable } from 'rxjs';
 
 function validateRequest(request: Request): boolean {
-  const token = request.headers['token'];
-  return token === '1234';
+  const email = request.headers['email'];
+  const password = request.headers['password'];
+  if (!email || !password) {
+    return false;
+  } else {
+    return true;
+  }
 }
 
 @Injectable()
