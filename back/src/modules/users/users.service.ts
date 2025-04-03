@@ -5,9 +5,25 @@ import { UsersRepository } from "./users.repository";
 @Injectable()
 export class UsersService {
     constructor(private usersRepository: UsersRepository) {}
-
+    
     getUsers() {
         return this.usersRepository.getUsers();
+    }
+    
+    getUserById(id: number) {
+        return this.usersRepository.getById(id);
+    }
+        
+    createUser(user): Promise<number> {
+        return this.usersRepository.createUser(user)
+    }
+    
+    modifyUserById(id: number,user) {
+        return this.usersRepository.putById(id, user);
+    }
+
+    deleteUserById(id: number) {
+        return this.usersRepository.deleteById(id);
     }
 }
 

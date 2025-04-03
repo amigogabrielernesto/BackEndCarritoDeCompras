@@ -5,6 +5,7 @@ import { LoggerGlobal } from './middlewares/logger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  
   app.use(LoggerGlobal);
   await app.listen(process.env.PORT ?? 3000);
 }

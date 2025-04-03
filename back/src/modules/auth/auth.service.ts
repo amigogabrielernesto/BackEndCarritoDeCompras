@@ -3,8 +3,8 @@ import { Injectable } from "@nestjs/common"
 
 @Injectable()
 export class AuthService {
-    getAuth() {
-        return "Get All Auth"
+    getAuth(): string {
+        return "Get Auth"
     }
 }
 

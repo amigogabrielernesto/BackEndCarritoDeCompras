@@ -12,6 +12,6 @@ import { UsersRepository } from "./users.repository";
 
 export class UsersModule implements NestModule{
     configure(consumer: MiddlewareConsumer) {
-        consumer.apply(LoggerGlobal).forRoutes("/users")
+        consumer.apply(LoggerGlobal).forRoutes("users")
     }
 }
