@@ -2,12 +2,13 @@
 import { Injectable } from "@nestjs/common"
 import { UsersRepository } from "./users.repository";
 import { Auth } from "../auth/auth.interface";
+import { User } from './user.interface';
 
 @Injectable()
 export class UsersService {
     constructor(private usersRepository: UsersRepository) {}
     
-    getUsers() {
+    getUsers(): Promise<Omit<User, 'password'>[]> {
         return this.usersRepository.getUsers();
     }
     

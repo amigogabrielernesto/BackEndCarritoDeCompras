@@ -6,6 +6,6 @@ export interface User {
     password: string;
     address:    string;
     phone: string;
-    country: string;
-    city: string; 
+    country?: string|undefined;
+    city?: string|undefined; 
 }

@@ -13,11 +13,11 @@ function validateRequest(request: Request): boolean {
 }
 
 @Injectable()
-export class AuthGuard implements CanActivate { 
+export class AuthGuard implements CanActivate {
   canActivate(
     context: ExecutionContext
-    ): boolean | Promise<boolean> | Observable<boolean> {
+  ): boolean | Promise<boolean> | Observable<boolean> {
     const request: Request = context.switchToHttp().getRequest();
     return validateRequest(request);
-    }
+  }
 }
