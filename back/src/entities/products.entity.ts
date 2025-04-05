@@ -13,26 +13,29 @@ import { OrderDetail } from './orderDetails.entity';
   name: 'products',
 })
 export class Product {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-  @Column({ length: 50, nullable: false })
+  @Column({ length: 50, nullable: false, unique: true })
   name: string;
 
   @Column({ length: 250, nullable: false })
   description: string;
 
-  @Column({ nullable: false })
+  @Column('decimal', { precision: 10, scale: 2, nullable: false })
   price: number;
 
   @Column({ nullable: false })
   stock: number;
 
-  @Column({ length: 250, nullable: false })
+  @Column({
+    length: 250,
+    nullable: false,
+    default: 'https://fakeimg.pl/300x200/?text=Sin+foto&font=lobster',
+  })
   imgUrl: string;
 
   @OneToMany(() => Category, (category) => category.products)
-  @JoinTable()
   category: Category[];
 
   @ManyToMany(() => OrderDetail, (orderDetail) => orderDetail.products)

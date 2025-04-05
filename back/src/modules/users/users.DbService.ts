@@ -10,7 +10,7 @@ export class UsersDbService {
     private usersRepository: Repository<UserEntity>,
   ) {}
 
-  async createUser(user: UserEntity): Promise<number> {
+  async createUser(user: UserEntity): Promise<string> {
     const savedUser = await this.usersRepository.save(user);
     return savedUser.id;
   }

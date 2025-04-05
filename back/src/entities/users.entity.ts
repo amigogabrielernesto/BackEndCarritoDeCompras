@@ -11,8 +11,8 @@ import { Order } from './orders.entity';
   name: 'users',
 })
 export class User {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @Column({ length: 50, nullable: false })
   name: string;

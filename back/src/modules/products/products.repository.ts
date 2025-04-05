@@ -20,6 +20,7 @@ export class ProductsRepository {
       price: 12.99,
       stock: true,
       imgUrl: 'https://example.com/images/guantes-nitrilo.jpg',
+      category: 'Protección Personal',
     },
     {
       id: 2,
@@ -29,6 +30,7 @@ export class ProductsRepository {
       price: 19.5,
       stock: true,
       imgUrl: 'https://example.com/images/termometro-digital.jpg',
+      category: 'Protección Personal',
     },
     {
       id: 3,
@@ -38,6 +40,7 @@ export class ProductsRepository {
       price: 8.75,
       stock: false,
       imgUrl: 'https://example.com/images/mascarilla-n95.jpg',
+      category: 'Protección Personal',
     },
     {
       id: 4,
@@ -47,6 +50,7 @@ export class ProductsRepository {
       price: 15.2,
       stock: true,
       imgUrl: 'https://example.com/images/bata-desechable.jpg',
+      category: 'Protección Personal',
     },
     {
       id: 5,
@@ -56,6 +60,7 @@ export class ProductsRepository {
       price: 25.99,
       stock: true,
       imgUrl: 'https://example.com/images/oximetro-pulso.jpg',
+      category: 'Protección Personal',
     },
   ];
 

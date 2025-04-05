@@ -6,6 +6,7 @@ import {
   Put,
   Delete,
   Param,
+  Query,
   Body,
   HttpCode,
   UseGuards,
@@ -26,7 +27,11 @@ export class UsersController {
   @Get()
   @HttpCode(200)
   @UseGuards(AuthGuard)
-  getUsers(): Promise<Omit<User, 'password'>[]> {
+  getUsers(
+    @Query('page') page: string = '1',
+    @Query('limit') limit: string = '5',
+  ): Promise<Omit<User, 'password'>[]> {
+    console.log('page', page, 'y limit', limit);
     return this.usersService.getUsers();
   }
 
@@ -45,7 +50,7 @@ export class UsersController {
 
   @Post('db')
   @HttpCode(201)
-  createUserDb(@Body() user: UserEntity): Promise<number> {
+  createUserDb(@Body() user: UserEntity): Promise<string> {
     return this.usersDbService.createUser(user);
   }
 

@@ -14,8 +14,8 @@ import { Product } from './products.entity';
   name: 'orderDetails',
 })
 export class OrderDetail {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @Column({ nullable: false })
   price: number;

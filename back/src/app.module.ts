@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { UsersModule } from './modules/users/users.module';
 import { ProductsModule } from './modules/products/products.module';
 import { OrdersModule } from './modules/orders/orders.module';
+import { CategoriesModule } from './modules/categories/categories.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -13,6 +14,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
     ProductsModule,
     OrdersModule,
     AuthModule,
+    CategoriesModule,
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '../.env.developement',
@@ -34,7 +36,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
         synchronize: true,
         logging: true,
-        dropSchema: false,
+        dropSchema: true,
       }),
     }),
   ],
