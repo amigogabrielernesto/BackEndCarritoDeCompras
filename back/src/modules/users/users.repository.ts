@@ -1,120 +1,77 @@
-/* eslint-disable @typescript-eslint/require-await */
-/* eslint-disable prettier/prettier */
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
-import { User } from './user.interface';
+import { User as UserEntity } from '../../entities/users.entity';
 import { Auth } from '../auth/auth.interface';
 
 @Injectable()
 export class UsersRepository {
-  private nextId = 6;
+  constructor(
+    @InjectRepository(UserEntity)
+    private readonly userRepository: Repository<UserEntity>,
+  ) {}
 
-  private users: User[] = [
-    {
-      id: 1,
-      email: 'juan.perez@example.com',
-      name: 'Juan Pérez',
-      password: 'securePass123',
-      address: 'Calle Falsa 123',
-      phone: '+54 9 11 1234-5678',
-      country: 'Argentina',
-      city: 'Buenos Aires',
-    },
-    {
-      id: 2,
-      email: 'maria.lopez@example.com',
-      name: 'María López',
-      password: 'mariaSecure2024',
-      address: 'Av. Siempre Viva 742',
-      phone: '+34 600 123 456',
-      country: 'España',
-      city: 'Madrid',
-    },
-    {
-      id: 3,
-      email: 'carlos.gomez@example.com',
-      name: 'Carlos Gómez',
-      password: 'carlosSuperClave',
-      address: 'Rua das Flores 56',
-      phone: '+55 11 99876-5432',
-      country: 'Brasil',
-      city: 'São Paulo',
-    },
-    {
-      id: 4,
-      email: 'ana.torres@example.com',
-      name: 'Ana Torres',
-      password: 'anaPass789',
-      address: 'Main Street 101',
-      phone: '+1 305-555-9876',
-      country: 'Estados Unidos',
-      city: 'Miami',
-    },
-    {
-      id: 5,
-      email: 'roberto.martinez@example.com',
-      name: 'Roberto Martínez',
-      password: 'robertoClave999',
-      address: 'Calle Central 50',
-      phone: '+52 55 1234-5678',
-      country: 'Estados Unidos',
-      city: 'Miami',
-    },
-  ];
-
-  async getUsers(): Promise<Omit<User, 'password'>[]> {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    return this.users.map(
+  async getUsers(): Promise<Omit<UserEntity, 'password'>[]> {
+    const usuarios = await this.userRepository.find({ order: { name: 'ASC' } });
+    if (usuarios.length === 0) {
+      throw new NotFoundException('❌ No users found');
+    }
+    return usuarios.map(
       ({ password, ...userWithoutPassword }) => userWithoutPassword,
     );
   }
 
-  async getById(id: number): Promise<Omit<User, 'password'>> {
-    const usuario = this.users.find((user) => user.id === id);
+  async getById(id: string): Promise<Omit<UserEntity, 'password'>> {
+    const usuario = await this.userRepository.findOneBy({ id });
     if (!usuario) {
-      throw new NotFoundException(`❌ Usuario con ID ${id} no encontrado`);
+      throw new NotFoundException(`❌ No user found with ID ${id} !!`);
     }
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password, ...userWithoutPassword } = usuario;
     return userWithoutPassword;
   }
 
-  async createUser(user: Omit<User, 'id'>): Promise<number> {
-    const newUser = { id: this.nextId, ...user };
-    this.users.push(newUser);
-    this.nextId++;
+  async createUser(user: Omit<UserEntity, 'id'>): Promise<string> {
+    const existing = await this.userRepository.findOneBy({ email: user.email });
+    if (existing) {
+      throw new ConflictException('❌ This email is already in use!!');
+    }
+
+    const newUser = this.userRepository.create(user);
+    await this.userRepository.save(newUser);
     return newUser.id;
   }
 
-  async putById(id: number, userData: Partial<User>): Promise<number> {
-    const indice = this.users.findIndex((user) => user.id === id);
-    if (indice === -1) {
-      throw new NotFoundException(`❌ Usuario con ID ${id} no encontrado`);
+  async putById(id: string, updateData: Partial<UserEntity>): Promise<string> {
+    const user = await this.userRepository.findOneBy({ id });
+
+    if (!user) {
+      throw new NotFoundException(`❌ No users found  with id ${id} !!`);
     }
 
-    this.users[indice] = { ...this.users[indice], ...userData };
-    return this.users[indice].id;
+    const updatedUser = this.userRepository.merge(user, updateData);
+    return id;
   }
 
-  async deleteById(id: number): Promise<number> {
-    const indice = this.users.findIndex((user) => user.id === id);
+  async deleteById(id: string): Promise<string> {
+    const user = await this.userRepository.findOneBy({ id });
 
-    if (indice === -1) {
-      throw new NotFoundException(`❌ Usuario con ID ${id} no encontrado`);
+    if (!user) {
+      throw new NotFoundException(`❌ Usuer with id ${id} not found!!!`);
     }
 
-    this.users.splice(indice, 1);
-    return this.users[indice].id;
+    await this.userRepository.remove(user);
+    return id;
   }
 
-  async userLogin(auth: Auth): Promise<boolean> {
-    const usuario = this.users.find(
-      (user) => user.email === auth.email && user.password === auth.password,
-    );
-    if (!usuario) {
+  async userLogin({ email, password }: Auth): Promise<boolean> {
+    const usuario = await this.userRepository.findOneBy({ email });
+    if (!usuario || usuario.password === password) {
       throw new BadRequestException('❌ Credenciales inválidas');
     }
     return true;

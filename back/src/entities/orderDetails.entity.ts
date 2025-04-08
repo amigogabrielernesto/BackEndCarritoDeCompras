@@ -4,6 +4,7 @@ import {
   PrimaryGeneratedColumn,
   OneToOne,
   ManyToMany,
+  JoinColumn,
   JoinTable,
 } from 'typeorm';
 
@@ -17,12 +18,14 @@ export class OrderDetail {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ nullable: false })
+  @Column('decimal', { precision: 10, scale: 2, nullable: false })
   price: number;
 
   @OneToOne(() => Order, (order) => order.orderDetail)
-  order: Order[];
+  @JoinColumn({ name: 'orderId' })
+  order: Order;
 
   @ManyToMany(() => Product, (product) => product.orderDetails)
+  @JoinTable({ name: 'orderDetailsAndProducts' })
   products: Product[];
 }

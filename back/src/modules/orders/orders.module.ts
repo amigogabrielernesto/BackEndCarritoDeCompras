@@ -1,21 +1,15 @@
 /* eslint-disable prettier/prettier */
 import { Module, NestModule, MiddlewareConsumer } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { OrdersController } from './orders.controller';
 import { OrdersService } from './orders.service';
-import { LoggerGlobal } from '../../middlewares/logger';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { OrdersRepository } from './orders.repository';
 import { Order } from '../../entities/orders.entity';
-
-const mockOrdersService = {
-  getOrders: () => 'Esto es un servicio mock de Ordenes',
-};
+import { LoggerGlobal } from '../../middlewares/logger';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Order])],
-  providers: [
-    { provide: OrdersService, useValue: mockOrdersService },
-    OrdersService,
-  ],
+  providers: [OrdersService, OrdersRepository],
   controllers: [OrdersController],
 })
 export class OrdersModule implements NestModule {

@@ -1,7 +1,6 @@
 /* eslint-disable prettier/prettier */
 import { Injectable } from '@nestjs/common';
 import { ProductsRepository } from './products.repository';
-import { Product } from '../products/product.interface';
 
 @Injectable()
 export class ProductsService {
@@ -11,7 +10,7 @@ export class ProductsService {
     return this.productsRepository.getProducts();
   }
 
-  getProductById(id: number) {
+  getProductById(id: string) {
     return this.productsRepository.getById(id);
   }
 
@@ -19,11 +18,15 @@ export class ProductsService {
     return this.productsRepository.createProduct(product);
   }
 
-  modifyProductById(id: number, product) {
+  modifyProductById(id: string, product) {
     return this.productsRepository.putById(id, product);
   }
 
-  deleteProductById(id: number) {
+  deleteProductById(id: string) {
     return this.productsRepository.deleteById(id);
+  }
+
+  initialLoad() {
+    return this.productsRepository.initialLoad();
   }
 }

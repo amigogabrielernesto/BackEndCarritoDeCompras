@@ -5,40 +5,33 @@ import { ProductsModule } from './modules/products/products.module';
 import { OrdersModule } from './modules/orders/orders.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { AuthModule } from './modules/auth/auth.module';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import typeorm from './config/typeorm';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [typeorm],
+    }),
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => {
+        const config = configService.get<TypeOrmModuleOptions>('typeorm');
+        if (!config) {
+          throw new Error('No se encontró la configuración de TypeORM');
+        }
+        return config;
+      },
+    }),
+    AuthModule,
     UsersModule,
     ProductsModule,
     OrdersModule,
-    AuthModule,
+    //OrderDetailModule,
     CategoriesModule,
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: '../.env.developement',
-    }),
-    TypeOrmModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        // host: configService.get('DB_HOST'),
-        // port: parseInt(configService.get('DB_PORT') || '5432', 10),
-        // username: configService.get('DB_USERNAME'),
-        // password: configService.get('DB_PASSWORD'),
-        // database: configService.get('DB_DATABASE'),
-        database: 'ecommerce',
-        host: 'localhost',
-        port: 5432,
-        username: 'postgres',
-        password: 'MisDatos',
-        entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        synchronize: true,
-        logging: true,
-        dropSchema: true,
-      }),
-    }),
   ],
   controllers: [],
   providers: [],

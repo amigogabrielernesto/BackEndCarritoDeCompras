@@ -4,7 +4,7 @@ import {
   PrimaryGeneratedColumn,
   OneToOne,
   ManyToOne,
-  JoinTable,
+  JoinColumn,
 } from 'typeorm';
 
 import { User } from './users.entity';
@@ -20,10 +20,11 @@ export class Order {
   @Column({ nullable: false })
   date: Date;
 
-  @ManyToOne(() => User, (user) => user.orders)
-  user: User[];
-
   @OneToOne(() => OrderDetail, (orderDetail) => orderDetail.order)
-  @JoinTable()
-  orderDetail: OrderDetail[];
+  @JoinColumn({ name: 'orderDetailId' })
+  orderDetail: OrderDetail;
+
+  @ManyToOne(() => User, (user) => user.orders)
+  @JoinColumn({ name: 'userId' })
+  user: User;
 }

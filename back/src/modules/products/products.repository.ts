@@ -1,105 +1,113 @@
-/* eslint-disable @typescript-eslint/require-await */
-/* eslint-disable prettier/prettier */
+import * as fs from 'fs';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
-import { Product } from './product.interface';
+import { Product as ProductEntity } from '../../entities/products.entity';
 
 @Injectable()
 export class ProductsRepository {
-  private nextId = 6;
+  constructor(
+    @InjectRepository(ProductEntity)
+    private readonly productRepository: Repository<ProductEntity>,
+  ) {}
 
-  private products: Product[] = [
-    {
-      id: 1,
-      name: 'Guantes de Nitrilo',
-      description:
-        'Guantes desechables de nitrilo sin látex, resistentes y flexibles.',
-      price: 12.99,
-      stock: true,
-      imgUrl: 'https://example.com/images/guantes-nitrilo.jpg',
-      category: 'Protección Personal',
-    },
-    {
-      id: 2,
-      name: 'Termómetro Digital',
-      description:
-        'Termómetro digital con pantalla LCD y medición rápida en segundos.',
-      price: 19.5,
-      stock: true,
-      imgUrl: 'https://example.com/images/termometro-digital.jpg',
-      category: 'Protección Personal',
-    },
-    {
-      id: 3,
-      name: 'Mascarilla N95',
-      description:
-        'Mascarilla N95 con filtro de alta eficiencia para protección respiratoria.',
-      price: 8.75,
-      stock: false,
-      imgUrl: 'https://example.com/images/mascarilla-n95.jpg',
-      category: 'Protección Personal',
-    },
-    {
-      id: 4,
-      name: 'Bata Desechable',
-      description:
-        'Bata quirúrgica desechable de material transpirable y resistente.',
-      price: 15.2,
-      stock: true,
-      imgUrl: 'https://example.com/images/bata-desechable.jpg',
-      category: 'Protección Personal',
-    },
-    {
-      id: 5,
-      name: 'Oxímetro de Pulso',
-      description:
-        'Dispositivo portátil para medir la saturación de oxígeno en sangre.',
-      price: 25.99,
-      stock: true,
-      imgUrl: 'https://example.com/images/oximetro-pulso.jpg',
-      category: 'Protección Personal',
-    },
-  ];
-
-  async getProducts(): Promise<Product[]> {
-    return this.products;
+  async getProducts(): Promise<ProductEntity[]> {
+    const productos = await this.productRepository.find({
+      order: { name: 'ASC' },
+    });
+    if (productos.length === 0) {
+      throw new NotFoundException('❌ No Products found');
+    }
+    return productos;
   }
 
-  async getById(id: number): Promise<Product> {
-    const producto = this.products.find((producto) => producto.id === id);
+  async getById(id: string): Promise<ProductEntity> {
+    const producto = await this.productRepository.findOneBy({ id });
     if (!producto) {
-      throw new NotFoundException(`❌ Producto con ID ${id} no encontrado`);
+      throw new NotFoundException(`❌ Product with ID ${id} not found`);
     }
     return producto;
   }
 
-  async createProduct(product: Omit<Product, 'id'>): Promise<number> {
-    const newProduct = { id: this.nextId, ...product };
-    this.products.push(newProduct);
-    this.nextId++;
+  async createProduct(product: Omit<ProductEntity, 'id'>): Promise<string> {
+    const existing = await this.productRepository.findOneBy({
+      name: product.name,
+    });
+    if (existing) {
+      throw new ConflictException('❌ This product is already exists!!');
+    }
+
+    const newProduct = this.productRepository.create(product);
+    await this.productRepository.save(newProduct);
     return newProduct.id;
   }
 
-  async putById(id: number, productData: Partial<Product>): Promise<number> {
-    const indice = this.products.findIndex((product) => product.id === id);
-    if (indice === -1) {
-      throw new NotFoundException(`❌ Producto con ID ${id} no encontrado`);
+  async putById(
+    id: string,
+    productData: Partial<ProductEntity>,
+  ): Promise<string> {
+    const product = await this.productRepository.findOneBy({ id });
+
+    if (!product) {
+      throw new NotFoundException(`❌ No Product found  with id ${id} !!`);
     }
 
-    this.products[indice] = { ...this.products[indice], ...productData };
-    return this.products[indice].id;
+    const updatedProduct = this.productRepository.merge(product, productData);
+    return id;
   }
 
-  async deleteById(id: number): Promise<number> {
-    const indice = this.products.findIndex((product) => product.id === id);
-    if (indice === -1) {
-      throw new NotFoundException(`❌ Producto con ID ${id} no encontrado`);
+  async deleteById(id: string): Promise<string> {
+    const product = await this.productRepository.findOneBy({ id });
+
+    if (!product) {
+      throw new NotFoundException(`❌ Product with id ${id} not found!!!`);
     }
 
-    this.products.splice(indice, 1);
-    return this.products[indice].id;
+    await this.productRepository.remove(product);
+    return id;
+  }
+
+  async initialLoad(): Promise<string> {
+    const filePath =
+      'C:/Users/amigo/OneDrive/Documentos/GitHub/PM4BE-amigogabrielernesto/back/src/assets/archivoCargaInicial.js';
+    const rawData = fs.readFileSync(filePath, 'utf-8');
+
+    let data: Omit<ProductEntity, 'id'>[] = [];
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      data = JSON.parse(rawData);
+    } catch (error) {
+      console.error('Error al parsear el JSON:', error);
+      return 'error';
+    }
+
+    const registros = data.map((producto) => ({
+      name: producto.name,
+      description: producto.description,
+      price: producto.price,
+      stock: producto.stock,
+      categoryName: producto.category,
+    }));
+    console.log('Valores registros de productos:', registros);
+    //const valoresUnicos = Array.from(
+    //   new Set(data.map((producto) => producto.category)),
+    // );
+    // const registros = categorias.map((name) => ({ name }));
+    // console.log('Valores registros:', registros);
+
+    await this.productRepository
+      .createQueryBuilder()
+      .insert()
+      .into(ProductEntity)
+      .values(registros)
+      .orIgnore()
+      .execute();
+
+    return 'ok';
   }
 }

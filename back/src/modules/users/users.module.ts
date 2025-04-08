@@ -2,7 +2,6 @@
 import { Module, NestModule, MiddlewareConsumer } from '@nestjs/common';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
-import { UsersDbService } from './users.DbService';
 import { LoggerGlobal } from '../../middlewares/logger';
 import { UsersRepository } from './users.repository';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -10,7 +9,7 @@ import { User } from '../../entities/users.entity';
 
 @Module({
   imports: [TypeOrmModule.forFeature([User])],
-  providers: [UsersService, UsersRepository, UsersDbService],
+  providers: [UsersService, UsersRepository],
   controllers: [UsersController],
   exports: [UsersService],
 })

@@ -2,7 +2,7 @@
 import { Injectable } from '@nestjs/common';
 import { UsersRepository } from './users.repository';
 import { Auth } from '../auth/auth.interface';
-import { User } from './user.interface';
+import { User } from '../../entities/users.entity';
 
 @Injectable()
 export class UsersService {
@@ -12,19 +12,19 @@ export class UsersService {
     return this.usersRepository.getUsers();
   }
 
-  getUserById(id: number): Promise<Omit<User, 'password'>> {
+  getUserById(id: string): Promise<Omit<User, 'password'>> {
     return this.usersRepository.getById(id);
   }
 
-  createUser(user): Promise<number> {
+  createUser(user): Promise<string> {
     return this.usersRepository.createUser(user);
   }
 
-  modifyUserById(id: number, user) {
+  modifyUserById(id: string, user) {
     return this.usersRepository.putById(id, user);
   }
 
-  deleteUserById(id: number): Promise<number> {
+  deleteUserById(id: string): Promise<string> {
     return this.usersRepository.deleteById(id);
   }
 

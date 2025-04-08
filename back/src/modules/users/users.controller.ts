@@ -15,14 +15,10 @@ import { UsersService } from './users.service';
 import { User } from './user.interface';
 import { User as UserEntity } from '../../entities/users.entity';
 import { AuthGuard } from '../auth/auth.guards';
-import { UsersDbService } from './users.DbService';
 
 @Controller('users')
 export class UsersController {
-  constructor(
-    private readonly usersService: UsersService,
-    private readonly usersDbService: UsersDbService,
-  ) {}
+  constructor(private readonly usersService: UsersService) {}
 
   @Get()
   @HttpCode(200)
@@ -30,7 +26,7 @@ export class UsersController {
   getUsers(
     @Query('page') page: string = '1',
     @Query('limit') limit: string = '5',
-  ): Promise<Omit<User, 'password'>[]> {
+  ): Promise<Omit<UserEntity, 'password'>[]> {
     console.log('page', page, 'y limit', limit);
     return this.usersService.getUsers();
   }
@@ -38,33 +34,27 @@ export class UsersController {
   @Get(':id')
   @HttpCode(200)
   @UseGuards(AuthGuard)
-  getUserById(@Param('id') id: string): Promise<Omit<User, 'password'>> {
-    return this.usersService.getUserById(Number(id));
+  getUserById(@Param('id') id: string): Promise<Omit<UserEntity, 'password'>> {
+    return this.usersService.getUserById(id);
   }
 
   @Post()
   @HttpCode(201)
-  createUser(@Body() user: Omit<User, 'id'>): Promise<number> {
+  createUser(@Body() user: Omit<User, 'id'>): Promise<string> {
     return this.usersService.createUser(user);
-  }
-
-  @Post('db')
-  @HttpCode(201)
-  createUserDb(@Body() user: UserEntity): Promise<string> {
-    return this.usersDbService.createUser(user);
   }
 
   @Put(':id')
   @HttpCode(200)
   @UseGuards(AuthGuard)
-  modifyUserById(@Param('id') id: string, @Body() user): Promise<number> {
-    return this.usersService.modifyUserById(Number(id), user);
+  modifyUserById(@Param('id') id: string, @Body() user): Promise<string> {
+    return this.usersService.modifyUserById(id, user);
   }
 
   @Delete(':id')
   @HttpCode(200)
   @UseGuards(AuthGuard)
-  deleteUserById(@Param('id') id: string): Promise<number> {
-    return this.usersService.deleteUserById(Number(id));
+  deleteUserById(@Param('id') id: string): Promise<string> {
+    return this.usersService.deleteUserById(id);
   }
 }

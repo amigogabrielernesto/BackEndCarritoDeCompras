@@ -1,7 +1,7 @@
 /* eslint-disable prettier/prettier */
 import { Controller, Get, Post, HttpCode } from '@nestjs/common';
 import { CategoriesService } from './categories.service';
-import { Category } from 'src/entities/categories.entity';
+import { Category } from '../../entities/categories.entity';
 
 @Controller('categories')
 export class CategoriesController {
@@ -10,12 +10,12 @@ export class CategoriesController {
   @Get()
   @HttpCode(200)
   getCategories(): Promise<Category[]> {
-    return this.categoriesService.getAllCategories();
+    return this.categoriesService.getCategories();
   }
 
   @Post('seeder')
   @HttpCode(201)
-  inicitialLoad() {
-    return this.categoriesService.cargaInicialCategorias();
+  addCategories() {
+    return this.categoriesService.addCategories();
   }
 }
