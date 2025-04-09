@@ -1,29 +1,18 @@
 /* eslint-disable prettier/prettier */
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Order as OrderEntity } from '../../entities/orders.entity';
+import { OrdersRepository } from './orders.repository';
+import { Order } from '../../entities/orders.entity';
+import { CreateOrderDto } from './createOrder.DTO';
 
 @Injectable()
 export class OrdersService {
-  constructor(
-    @InjectRepository(OrderEntity)
-    private ordersRepository: Repository<OrderEntity>,
-  ) {}
+  constructor(private readonly ordersRepository: OrdersRepository) {}
 
-  async createOrder(order: OrderEntity): Promise<string> {
-    await this.ordersRepository.save(order);
-    // const savedOrder = await this.ordersRepository
-    //   .createQueryBuilder()
-    //   .insert()
-    //   .into(OrderEntity)
-    //   .values({order})
-    //   .orIgnore()
-    //   .execute();
-    return 'grabado';
+  addOrder(order: CreateOrderDto): Promise<Order> {
+    return this.ordersRepository.addOrder(order);
   }
 
-  getOrders() {
-    return 'Get All Orders';
+  getOrder(id: string): Promise<Order> {
+    return this.ordersRepository.getOrder(id);
   }
 }

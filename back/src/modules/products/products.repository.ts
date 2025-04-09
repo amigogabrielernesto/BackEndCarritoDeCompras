@@ -8,12 +8,16 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { Product as ProductEntity } from '../../entities/products.entity';
+import { Category as CategoryEntity } from '../../entities/categories.entity';
+import { Category as ICategory } from '../categories/categories.interface';
 
 @Injectable()
 export class ProductsRepository {
   constructor(
     @InjectRepository(ProductEntity)
     private readonly productRepository: Repository<ProductEntity>,
+    @InjectRepository(CategoryEntity)
+    private readonly categoryRepository: Repository<CategoryEntity>,
   ) {}
 
   async getProducts(): Promise<ProductEntity[]> {
@@ -58,6 +62,7 @@ export class ProductsRepository {
     }
 
     const updatedProduct = this.productRepository.merge(product, productData);
+    console.log(updatedProduct);
     return id;
   }
 
@@ -86,28 +91,53 @@ export class ProductsRepository {
       return 'error';
     }
 
-    const registros = data.map((producto) => ({
-      name: producto.name,
-      description: producto.description,
-      price: producto.price,
-      stock: producto.stock,
-      categoryName: producto.category,
-    }));
-    console.log('Valores registros de productos:', registros);
-    //const valoresUnicos = Array.from(
-    //   new Set(data.map((producto) => producto.category)),
-    // );
-    // const registros = categorias.map((name) => ({ name }));
-    // console.log('Valores registros:', registros);
+    const newProducts: ProductEntity[] = [];
 
-    await this.productRepository
-      .createQueryBuilder()
-      .insert()
-      .into(ProductEntity)
-      .values(registros)
-      .orIgnore()
-      .execute();
+    for (const prod of data) {
+      const category = await this.categoryRepository.findOneBy({
+        name: prod.category.name,
+      });
 
-    return 'ok';
+      if (!category) {
+        throw new Error(`Category not found for ${prod.category.name}`);
+      }
+
+      const newProduct = this.productRepository.create({ ...prod, category });
+      newProducts.push(newProduct);
+    }
+
+    await this.productRepository.save(newProducts);
+    console.log('Productos agregados');
+    return 'productos agregados';
   }
 }
+
+// console.log(catObj);
+
+// await Promise.all(
+//   data.map(async (producto) => {
+//     const catProducto = catObj.find(
+//       (cat) => cat.name === producto.category.name,
+//     );
+
+//     console.log(catProducto);
+//     if (!catProducto) {
+//       throw new Error(`Category not found for ${producto.name}`);
+//     }
+
+//     const product = new ProductEntity();
+//     product.name = producto.name;
+//     product.description = producto.description;
+//     product.price = producto.price;
+//     product.stock = producto.stock;
+//     product.category = catProducto;
+
+//     await this.productRepository
+//       .createQueryBuilder()
+//       .insert()
+//       .into(ProductEntity)
+//       .values(product)
+//       .orUpdate(['description', 'price', 'stock'], ['name'])
+//       .execute();
+//   }),
+// );

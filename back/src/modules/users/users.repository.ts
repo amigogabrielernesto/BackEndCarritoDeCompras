@@ -7,6 +7,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { User as UserEntity } from '../../entities/users.entity';
+import { Order } from '../../entities/orders.entity';
 import { Auth } from '../auth/auth.interface';
 
 @Injectable()
@@ -14,6 +15,8 @@ export class UsersRepository {
   constructor(
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
+    @InjectRepository(Order)
+    private readonly ordersRepository: Repository<Order>,
   ) {}
 
   async getUsers(): Promise<Omit<UserEntity, 'password'>[]> {
@@ -27,7 +30,11 @@ export class UsersRepository {
   }
 
   async getById(id: string): Promise<Omit<UserEntity, 'password'>> {
-    const usuario = await this.userRepository.findOneBy({ id });
+    const usuario = await this.userRepository.findOne({
+      where: { id: id },
+      relations: ['orders'],
+    });
+
     if (!usuario) {
       throw new NotFoundException(`❌ No user found with ID ${id} !!`);
     }

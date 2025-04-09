@@ -4,7 +4,7 @@ import {
   PrimaryGeneratedColumn,
   ManyToOne,
   ManyToMany,
-  JoinTable,
+  OneToMany,
   JoinColumn,
 } from 'typeorm';
 import { Category } from './categories.entity';
@@ -37,10 +37,10 @@ export class Product {
   })
   imgUrl: string;
 
-  @ManyToOne(() => Category, (category) => category.products)
-  @JoinColumn({ name: 'categoryName' })
+  @ManyToOne(() => Category, (category) => category.products, { cascade: true })
+  @JoinColumn({ name: 'categoryId' })
   category: Category;
 
-  @ManyToMany(() => OrderDetail, (orderDetail) => orderDetail.products)
+  @OneToMany(() => OrderDetail, (orderDetail) => orderDetail.products)
   orderDetails: OrderDetail[];
 }

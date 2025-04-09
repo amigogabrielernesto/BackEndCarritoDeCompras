@@ -20,8 +20,8 @@ export class Order {
   @Column({ nullable: false })
   date: Date;
 
-  @OneToOne(() => OrderDetail, (orderDetail) => orderDetail.order)
-  @JoinColumn({ name: 'orderDetailId' })
+  @OneToOne(() => OrderDetail, { cascade: true })
+  @JoinColumn({ name: 'orderDetailId' }) // 👈 importante: esto define quién tiene la FK
   orderDetail: OrderDetail;
 
   @ManyToOne(() => User, (user) => user.orders)

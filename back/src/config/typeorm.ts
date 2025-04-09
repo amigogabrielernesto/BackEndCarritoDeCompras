@@ -16,7 +16,7 @@ const typeormConfig: TypeOrmModuleOptions = {
   synchronize: true,
   logging: false,
   autoLoadEntities: true,
-  dropSchema: true,
+  dropSchema: false,
   retryAttempts: 3,
   retryDelay: 1000,
 

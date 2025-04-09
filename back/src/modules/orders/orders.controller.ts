@@ -11,21 +11,22 @@ import {
   HttpCode,
 } from '@nestjs/common';
 import { OrdersService } from './orders.service';
-import { Order } from './orders.interface';
 import { Order as OrderEntity } from '../../entities/orders.entity';
+import { CreateOrderDto } from './createOrder.DTO';
 
 @Controller('orders')
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
-  @Get()
-  getOrders() {
-    return 'All Orders';
+  @Get(':id')
+  @HttpCode(200)
+  getOrder(@Param('id') id: string): Promise<OrderEntity> {
+    return this.ordersService.getOrder(id);
   }
 
   @Post()
   @HttpCode(201)
-  createOrder(@Body() order: OrderEntity): Promise<string> {
-    return this.ordersService.createOrder(order);
+  addOrder(@Body() order: CreateOrderDto): Promise<OrderEntity> {
+    return this.ordersService.addOrder(order);
   }
 }

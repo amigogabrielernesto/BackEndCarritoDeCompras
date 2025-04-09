@@ -23,7 +23,7 @@ export class CategoriesRepository {
     });
 
     if (categorias.length === 0) {
-      throw new NotFoundException('❌No Categories found');
+      throw new NotFoundException('❌ No Categories found');
     }
     return categorias;
   }
@@ -40,16 +40,11 @@ export class CategoriesRepository {
       data = JSON.parse(rawData);
     } catch (error) {
       console.error('Error al parsear el JSON:', error);
-      return 'error';
+      return 'error al parsear el JSON';
     }
 
     const registros = data.map((producto) => ({ name: producto.category }));
     console.log('Valores registros:', registros);
-    //const valoresUnicos = Array.from(
-    //   new Set(data.map((producto) => producto.category)),
-    // );
-    // const registros = categorias.map((name) => ({ name }));
-    // console.log('Valores registros:', registros);
 
     await this.categoryRepository
       .createQueryBuilder()
@@ -59,6 +54,6 @@ export class CategoriesRepository {
       .orIgnore()
       .execute();
 
-    return 'ok';
+    return 'Categories added';
   }
 }
