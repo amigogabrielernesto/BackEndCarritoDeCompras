@@ -1,10 +1,9 @@
 import { config as dotenvConfig } from 'dotenv';
 import { registerAs } from '@nestjs/config';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { DataSource, DataSourceOptions } from 'typeorm';
 
 dotenvConfig({ path: '.env.development.local' });
-//console.log('Environment Variables:', process.env); // Log all environment variables for debugging
-console.log('DBHOST:', process.env.DBHOST); // Log the DBHOST for debugging
 
 const typeormConfig: TypeOrmModuleOptions = {
   type: 'postgres',
@@ -14,14 +13,20 @@ const typeormConfig: TypeOrmModuleOptions = {
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
   synchronize: true,
-  logging: false,
+  logging: true,
   autoLoadEntities: true,
   dropSchema: false,
   retryAttempts: 3,
   retryDelay: 1000,
 
   entities: ['dist/**/*.entity{.ts,.js}'],
-  //migrations
+  migrations: ['dist/migrations/*{.js,.ts}'],
 };
 
+// para ser usadas en los modulos
 export default registerAs('typeorm', () => typeormConfig);
+
+// para migraciones
+export const connectionSource = new DataSource(
+  typeormConfig as DataSourceOptions,
+);

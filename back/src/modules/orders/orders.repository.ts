@@ -11,7 +11,7 @@ import { Order } from '../../entities/orders.entity';
 import { OrderDetail } from '../../entities/orderDetails.entity';
 import { Product } from '../../entities/products.entity';
 import { User } from '../../entities/users.entity';
-import { CreateOrderDto } from './createOrder.DTO';
+import { OrderDto } from './order.dto';
 
 @Injectable()
 export class OrdersRepository {
@@ -47,7 +47,7 @@ export class OrdersRepository {
     return ordenConDetalles;
   }
 
-  async addOrder(order: CreateOrderDto): Promise<Order> {
+  async addOrder(order: OrderDto): Promise<Order> {
     const { userId, products } = order;
     //console.log(userId, products);
     const user = await this.userRepository.findOne({ where: { id: userId } });

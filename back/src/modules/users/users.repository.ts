@@ -15,8 +15,8 @@ export class UsersRepository {
   constructor(
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
-    @InjectRepository(Order)
-    private readonly ordersRepository: Repository<Order>,
+    // @InjectRepository(Order)
+    // private readonly ordersRepository: Repository<Order>,
   ) {}
 
   async getUsers(): Promise<Omit<UserEntity, 'password'>[]> {
@@ -41,6 +41,14 @@ export class UsersRepository {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password, ...userWithoutPassword } = usuario;
     return userWithoutPassword;
+  }
+
+  async getUserByEmail(email: string): Promise<UserEntity | null> {
+    const usuario = await this.userRepository.findOne({
+      where: { email },
+    });
+
+    return usuario;
   }
 
   async createUser(user: Omit<UserEntity, 'id'>): Promise<string> {

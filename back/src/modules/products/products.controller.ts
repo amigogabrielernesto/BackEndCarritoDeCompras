@@ -10,6 +10,7 @@ import {
   Query,
   HttpCode,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { Product } from './product.interface';
@@ -32,7 +33,9 @@ export class ProductsController {
 
   @Get(':id')
   @HttpCode(200)
-  getProductById(@Param('id') id: string): Promise<ProductEntity> {
+  getProductById(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ProductEntity> {
     return this.productsService.getProductById(id);
   }
 
@@ -46,13 +49,16 @@ export class ProductsController {
   @Put(':id')
   @HttpCode(200)
   @UseGuards(AuthGuard)
-  modifyProductById(@Param('id') id: string, @Body() product): Promise<string> {
+  modifyProductById(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() product,
+  ): Promise<string> {
     return this.productsService.modifyProductById(id, product);
   }
   @Delete(':id')
   @HttpCode(200)
   @UseGuards(AuthGuard)
-  deleteProductById(@Param('id') id: string): Promise<string> {
+  deleteProductById(@Param('id', ParseUUIDPipe) id: string): Promise<string> {
     return this.productsService.deleteProductById(id);
   }
 

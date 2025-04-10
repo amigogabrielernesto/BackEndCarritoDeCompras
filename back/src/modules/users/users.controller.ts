@@ -10,11 +10,13 @@ import {
   Body,
   HttpCode,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { User } from './user.interface';
 import { User as UserEntity } from '../../entities/users.entity';
 import { AuthGuard } from '../auth/auth.guards';
+import { UserDTO } from './users.DTO';
 
 @Controller('users')
 export class UsersController {
@@ -34,27 +36,32 @@ export class UsersController {
   @Get(':id')
   @HttpCode(200)
   @UseGuards(AuthGuard)
-  getUserById(@Param('id') id: string): Promise<Omit<UserEntity, 'password'>> {
+  getUserById(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<Omit<UserEntity, 'password'>> {
     return this.usersService.getUserById(id);
   }
 
   @Post()
   @HttpCode(201)
-  createUser(@Body() user: Omit<User, 'id'>): Promise<string> {
+  createUser(@Body() user: UserDTO): Promise<string> {
     return this.usersService.createUser(user);
   }
 
   @Put(':id')
   @HttpCode(200)
   @UseGuards(AuthGuard)
-  modifyUserById(@Param('id') id: string, @Body() user): Promise<string> {
+  modifyUserById(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() user,
+  ): Promise<string> {
     return this.usersService.modifyUserById(id, user);
   }
 
   @Delete(':id')
   @HttpCode(200)
   @UseGuards(AuthGuard)
-  deleteUserById(@Param('id') id: string): Promise<string> {
+  deleteUserById(@Param('id', ParseUUIDPipe) id: string): Promise<string> {
     return this.usersService.deleteUserById(id);
   }
 }

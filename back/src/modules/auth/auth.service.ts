@@ -1,14 +1,18 @@
 /* eslint-disable prettier/prettier */
-import { Injectable } from "@nestjs/common"
-import { Auth } from "./auth.interface"
-import { UsersService } from "../users/users.service";
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { UsersRepository } from '../users/users.repository';
+import { User } from '../../entities/users.entity';
+import { LoginUserDto } from '../users/users.login.DTO';
 
 @Injectable()
 export class AuthService {
-    constructor(private readonly usersService: UsersService) {}
+  constructor(private readonly usersRepository: UsersRepository) {}
 
-    async userLogin(auth: Auth): Promise<boolean> {
-        return this.usersService.userLogin(auth);
+  async userLogin({ email, password }: LoginUserDto): Promise<string> {
+    const user: User | null = await this.usersRepository.getUserByEmail(email);
+    if (!user || user.password !== password) {
+      throw new UnauthorizedException('Not valid Credentials');
     }
+    return 'login Succesful';
+  }
 }
-
