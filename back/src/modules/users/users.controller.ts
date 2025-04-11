@@ -42,11 +42,11 @@ export class UsersController {
     return this.usersService.getUserById(id);
   }
 
-  @Post()
-  @HttpCode(201)
-  createUser(@Body() user: UserDTO): Promise<string> {
-    return this.usersService.createUser(user);
-  }
+  // @Post()
+  // @HttpCode(201)
+  // createUser(@Body() user: UserDTO): Promise<string> {
+  //   return this.usersService.createUser(user);
+  // }
 
   @Put(':id')
   @HttpCode(200)

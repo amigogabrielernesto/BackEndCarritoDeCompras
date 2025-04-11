@@ -13,7 +13,7 @@ const typeormConfig: TypeOrmModuleOptions = {
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
   synchronize: true,
-  logging: true,
+  logging: false,
   autoLoadEntities: true,
   dropSchema: false,
   retryAttempts: 3,

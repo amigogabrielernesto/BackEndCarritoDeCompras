@@ -5,10 +5,13 @@ import {
   NotFoundException,
   BadRequestException,
   ConflictException,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { User as UserEntity } from '../../entities/users.entity';
 import { Order } from '../../entities/orders.entity';
 import { Auth } from '../auth/auth.interface';
+import { UserSignUpDTO } from '../users/userSignUp.DTO';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersRepository {
@@ -51,15 +54,24 @@ export class UsersRepository {
     return usuario;
   }
 
-  async createUser(user: Omit<UserEntity, 'id'>): Promise<string> {
+  async createUser(
+    user: Omit<UserSignUpDTO, 'password2'>,
+  ): Promise<Omit<UserEntity, 'password'>> {
     const existing = await this.userRepository.findOneBy({ email: user.email });
     if (existing) {
       throw new ConflictException('❌ This email is already in use!!');
     }
 
-    const newUser = this.userRepository.create(user);
-    await this.userRepository.save(newUser);
-    return newUser.id;
+    const hash = await bcrypt.hash(user.password, 10);
+    if (!hash) {
+      throw new InternalServerErrorException('Problem with the bcrypt library');
+    }
+
+    const newUser = { ...user, password: hash };
+    this.userRepository.create(newUser);
+    const usuarioCreado = await this.userRepository.save(newUser);
+    const { password, ...userSinPass } = usuarioCreado;
+    return userSinPass;
   }
 
   async putById(id: string, updateData: Partial<UserEntity>): Promise<string> {
@@ -84,11 +96,11 @@ export class UsersRepository {
     return id;
   }
 
-  async userLogin({ email, password }: Auth): Promise<boolean> {
-    const usuario = await this.userRepository.findOneBy({ email });
-    if (!usuario || usuario.password === password) {
-      throw new BadRequestException('❌ Credenciales inválidas');
-    }
-    return true;
-  }
+  // async userLogin({ email, password }: Auth): Promise<boolean> {
+  //   const usuario = await this.userRepository.findOneBy({ email });
+  //   if (!usuario || usuario.password === password) {
+  //     throw new BadRequestException('❌ Credenciales inválidas');
+  //   }
+  //   return true;
+  // }
 }

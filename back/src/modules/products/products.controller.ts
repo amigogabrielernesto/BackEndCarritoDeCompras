@@ -12,6 +12,7 @@ import {
   UseGuards,
   ParseUUIDPipe,
 } from '@nestjs/common';
+
 import { ProductsService } from './products.service';
 import { Product } from './product.interface';
 import { Product as ProductEntity } from '../../entities/products.entity';
@@ -19,6 +20,7 @@ import { AuthGuard } from '../auth/auth.guards';
 
 @Controller('products')
 export class ProductsController {
+  productService: any;
   constructor(private readonly productsService: ProductsService) {}
 
   @Get()

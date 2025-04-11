@@ -4,12 +4,10 @@ import { Repository } from 'typeorm';
 import {
   Injectable,
   NotFoundException,
-  BadRequestException,
   ConflictException,
 } from '@nestjs/common';
 import { Product as ProductEntity } from '../../entities/products.entity';
 import { Category as CategoryEntity } from '../../entities/categories.entity';
-import { Category as ICategory } from '../categories/categories.interface';
 
 @Injectable()
 export class ProductsRepository {
@@ -62,7 +60,7 @@ export class ProductsRepository {
     }
 
     const updatedProduct = this.productRepository.merge(product, productData);
-    console.log(updatedProduct);
+    await this.productRepository.save(updatedProduct);
     return id;
   }
 
@@ -111,33 +109,3 @@ export class ProductsRepository {
     return 'productos agregados';
   }
 }
-
-// console.log(catObj);
-
-// await Promise.all(
-//   data.map(async (producto) => {
-//     const catProducto = catObj.find(
-//       (cat) => cat.name === producto.category.name,
-//     );
-
-//     console.log(catProducto);
-//     if (!catProducto) {
-//       throw new Error(`Category not found for ${producto.name}`);
-//     }
-
-//     const product = new ProductEntity();
-//     product.name = producto.name;
-//     product.description = producto.description;
-//     product.price = producto.price;
-//     product.stock = producto.stock;
-//     product.category = catProducto;
-
-//     await this.productRepository
-//       .createQueryBuilder()
-//       .insert()
-//       .into(ProductEntity)
-//       .values(product)
-//       .orUpdate(['description', 'price', 'stock'], ['name'])
-//       .execute();
-//   }),
-// );

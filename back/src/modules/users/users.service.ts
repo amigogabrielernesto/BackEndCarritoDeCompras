@@ -16,9 +16,9 @@ export class UsersService {
     return this.usersRepository.getById(id);
   }
 
-  createUser(user): Promise<string> {
-    return this.usersRepository.createUser(user);
-  }
+  // createUser(user): Promise<string> {
+  //   return this.usersRepository.createUser(user);
+  // }
 
   modifyUserById(id: string, user) {
     return this.usersRepository.putById(id, user);
@@ -28,7 +28,7 @@ export class UsersService {
     return this.usersRepository.deleteById(id);
   }
 
-  userLogin(auth: Auth) {
-    return this.usersRepository.userLogin(auth);
-  }
+  // userLogin(auth: Auth) {
+  //   return this.usersRepository.userLogin(auth);
+  // }
 }

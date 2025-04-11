@@ -1,13 +1,15 @@
 /* eslint-disable prettier/prettier */
 import { Module } from '@nestjs/common';
+import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+
+import typeorm from './config/typeorm';
 import { UsersModule } from './modules/users/users.module';
 import { ProductsModule } from './modules/products/products.module';
 import { OrdersModule } from './modules/orders/orders.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { AuthModule } from './modules/auth/auth.module';
-import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import typeorm from './config/typeorm';
+import { FileUploaderModule } from './modules/fileUploader/fileUploader.module';
 
 @Module({
   imports: [
@@ -30,8 +32,8 @@ import typeorm from './config/typeorm';
     UsersModule,
     ProductsModule,
     OrdersModule,
-    //OrderDetailModule,
     CategoriesModule,
+    FileUploaderModule,
   ],
   controllers: [],
   providers: [],
