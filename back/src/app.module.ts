@@ -10,6 +10,7 @@ import { OrdersModule } from './modules/orders/orders.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { FileUploaderModule } from './modules/fileUploader/fileUploader.module';
+import { JwtModule } from '@nestjs/jwt';
 
 @Module({
   imports: [
@@ -18,7 +19,14 @@ import { FileUploaderModule } from './modules/fileUploader/fileUploader.module';
       load: [typeorm],
     }),
     TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
+      imports: [
+        ConfigModule,
+        JwtModule.register({
+          global: true,
+          secret: process.env.JWT_SECRET,
+          signOptions: { expiresIn: process.env.JWT_EXPIRES_IN },
+        }),
+      ],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
         const config = configService.get<TypeOrmModuleOptions>('typeorm');

@@ -8,11 +8,13 @@ import {
   ParseFilePipe,
   FileTypeValidator,
   MaxFileSizeValidator,
+  UseGuards,
 } from '@nestjs/common';
 
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CloudinaryFileUploadService } from './fileUploader.service';
 import { ProductsRepository } from '../products/products.repository';
+import { AuthGuard } from '../auth/auth.guards';
 
 @Controller('files')
 export class FileUploaderController {
@@ -23,6 +25,7 @@ export class FileUploaderController {
 
   @Post('uploadImage/:prodId')
   @UseInterceptors(FileInterceptor('image'))
+  @UseGuards(AuthGuard)
   async uploadProductImage(
     @Param('prodId', ParseUUIDPipe) prodId: string,
     @UploadedFile(

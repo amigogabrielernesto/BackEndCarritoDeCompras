@@ -2,24 +2,37 @@ import {
   Injectable,
   UnauthorizedException,
   ConflictException,
-  InternalServerErrorException,
 } from '@nestjs/common';
 import { UsersRepository } from '../users/users.repository';
 import { User } from '../../entities/users.entity';
 import { UserSignInDTO } from '../users/userSignIn.DTO';
 import { UserSignUpDTO } from '../users/userSignUp.DTO';
 import * as bcrypt from 'bcrypt';
+import { JwtService } from '@nestjs/jwt';
+import { Role } from './roles.enum';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly usersRepository: UsersRepository) {}
+  constructor(
+    private readonly usersRepository: UsersRepository,
+    private readonly jwtService: JwtService,
+  ) {}
 
-  async userLogin({ email, password }: UserSignInDTO): Promise<string> {
+  async userLogin({ email, password }: UserSignInDTO): Promise<object> {
     const user: User | null = await this.usersRepository.getUserByEmail(email);
     if (!user || !(await bcrypt.compare(password, user.password))) {
       throw new UnauthorizedException('Not valid Credentials');
     }
-    return 'login Succesful';
+
+    const jwtPayLoad = {
+      sub: user.id,
+      id: user.id,
+      email: user.email,
+      roles: [user.isAdmin ? Role.Admin : Role.User],
+    };
+
+    const access_token = this.jwtService.sign(jwtPayLoad);
+    return { success: 'Logged Succesfully with token', access_token };
   }
 
   async userSignUp(nuevoUser: UserSignUpDTO) {

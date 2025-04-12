@@ -17,6 +17,9 @@ export class User {
   @Column({ length: 60, nullable: false })
   password: string;
 
+  @Column({ default: false })
+  isAdmin: boolean;
+
   @Column({ type: 'int', nullable: true })
   phone: number;
 

@@ -17,6 +17,7 @@ import { ProductsService } from './products.service';
 import { Product } from './product.interface';
 import { Product as ProductEntity } from '../../entities/products.entity';
 import { AuthGuard } from '../auth/auth.guards';
+import { RolesGuard } from 'src/guards/roles.guard';
 
 @Controller('products')
 export class ProductsController {
@@ -50,7 +51,7 @@ export class ProductsController {
 
   @Put(':id')
   @HttpCode(200)
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
   modifyProductById(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() product,

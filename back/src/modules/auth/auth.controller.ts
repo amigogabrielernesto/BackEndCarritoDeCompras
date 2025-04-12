@@ -12,7 +12,7 @@ export class AuthController {
   @Post('signin')
   //@UseGuards(AuthGuard)
   @HttpCode(201)
-  async userLogin(@Body() auth: UserSignInDTO): Promise<string> {
+  async userLogin(@Body() auth: UserSignInDTO): Promise<object> {
     return this.authService.userLogin(auth);
   }
 

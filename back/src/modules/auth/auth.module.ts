@@ -1,16 +1,15 @@
 /* eslint-disable prettier/prettier */
 import { Module, NestModule, MiddlewareConsumer } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from '../users/users.module';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { LoggerGlobal } from '../../middlewares/logger';
-import { User } from '../../entities/users.entity';
 import { UsersRepository } from '../users/users.repository';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { User } from 'src/entities/users.entity';
 
 @Module({
-  //imports: [TypeOrmModule.forFeature([User])],
-  imports: [UsersModule],
+  imports: [TypeOrmModule.forFeature([User]), UsersModule],
   providers: [AuthService, UsersRepository],
   controllers: [AuthController],
 })

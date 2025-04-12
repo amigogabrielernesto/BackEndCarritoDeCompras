@@ -2,7 +2,6 @@
 import {
   Controller,
   Get,
-  Post,
   Put,
   Delete,
   Param,
@@ -16,7 +15,10 @@ import { UsersService } from './users.service';
 import { User } from './user.interface';
 import { User as UserEntity } from '../../entities/users.entity';
 import { AuthGuard } from '../auth/auth.guards';
-import { UserDTO } from './users.DTO';
+import { RolesGuard } from 'src/guards/roles.guard';
+import { Roles } from 'src/decorators/roles.decorator';
+import { Role } from '../auth/roles.enum';
+import { Admin } from 'typeorm';
 
 @Controller('users')
 export class UsersController {
@@ -24,7 +26,8 @@ export class UsersController {
 
   @Get()
   @HttpCode(200)
-  @UseGuards(AuthGuard)
+  @Roles(Role.Admin)
+  @UseGuards(AuthGuard, RolesGuard)
   getUsers(
     @Query('page') page: string = '1',
     @Query('limit') limit: string = '5',
@@ -42,12 +45,6 @@ export class UsersController {
     return this.usersService.getUserById(id);
   }
 
-  // @Post()
-  // @HttpCode(201)
-  // createUser(@Body() user: UserDTO): Promise<string> {
-  //   return this.usersService.createUser(user);
-  // }
-
   @Put(':id')
   @HttpCode(200)
   @UseGuards(AuthGuard)
@@ -63,5 +60,13 @@ export class UsersController {
   @UseGuards(AuthGuard)
   deleteUserById(@Param('id', ParseUUIDPipe) id: string): Promise<string> {
     return this.usersService.deleteUserById(id);
+  }
+
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(Role.Admin)
+  @Get('admin')
+  //@UseGuards(AuthGuard, RolesGuard)
+  getAdmin() {
+    return 'ruta protegida solo para administradores';
   }
 }
