@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityRepository, Repository } from 'typeorm';
 import {
   Injectable,
   NotFoundException,
@@ -26,6 +26,28 @@ export class CategoriesRepository {
       throw new NotFoundException('❌ No Categories found');
     }
     return categorias;
+  }
+
+  async getCategoryById(id: string): Promise<CategoryEntity | null> {
+    const categoria = await this.categoryRepository.findOne({
+      where: { id },
+    });
+
+    if (!categoria) {
+      throw new NotFoundException('❌ No Categories found');
+    }
+    return categoria;
+  }
+
+  async getCategoryByName(name: string): Promise<CategoryEntity> {
+    const categoria = await this.categoryRepository.findOne({
+      where: { name },
+    });
+
+    if (!categoria) {
+      throw new NotFoundException('❌ No Categories found');
+    }
+    return categoria;
   }
 
   async addCategories(): Promise<string> {

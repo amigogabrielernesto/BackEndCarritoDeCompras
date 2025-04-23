@@ -24,7 +24,7 @@ export class Order {
   @JoinColumn({ name: 'orderDetailId' }) // 👈 importante: esto define quién tiene la FK
   orderDetail: OrderDetail;
 
-  @ManyToOne(() => User, (user) => user.orders)
+  @ManyToOne(() => User, (user) => user.orders, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'userId' })
   user: User;
 }

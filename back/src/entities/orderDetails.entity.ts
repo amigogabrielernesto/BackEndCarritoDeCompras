@@ -22,7 +22,7 @@ export class OrderDetail {
   @Column('decimal', { precision: 10, scale: 2, nullable: false })
   price: number;
 
-  @OneToOne(() => Order, (order) => order.orderDetail)
+  @OneToOne(() => Order, (order) => order.orderDetail, { onDelete: 'CASCADE' })
   order: Order;
 
   @ManyToMany(() => Product, (product) => product.orderDetails)

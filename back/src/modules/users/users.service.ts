@@ -1,8 +1,8 @@
 /* eslint-disable prettier/prettier */
 import { Injectable } from '@nestjs/common';
 import { UsersRepository } from './users.repository';
-import { Auth } from '../auth/auth.interface';
 import { User } from '../../entities/users.entity';
+import { UserPutDTO } from './userPut.DTO';
 
 @Injectable()
 export class UsersService {
@@ -12,7 +12,7 @@ export class UsersService {
     return this.usersRepository.getUsers();
   }
 
-  getUserById(id: string): Promise<Omit<User, 'password'>> {
+  getUserById(id: string): Promise<Omit<User, 'password' | 'isAdmin'>> {
     return this.usersRepository.getById(id);
   }
 
@@ -20,7 +20,7 @@ export class UsersService {
   //   return this.usersRepository.createUser(user);
   // }
 
-  modifyUserById(id: string, user) {
+  modifyUserById(id: string, user: UserPutDTO) {
     return this.usersRepository.putById(id, user);
   }
 
@@ -28,7 +28,8 @@ export class UsersService {
     return this.usersRepository.deleteById(id);
   }
 
-  // userLogin(auth: Auth) {
-  //   return this.usersRepository.userLogin(auth);
-  // }
+  // ==================================================
+  promoteToAdmin(id: string): Promise<string> {
+    return this.usersRepository.promoteToAdmin(id);
+  }
 }

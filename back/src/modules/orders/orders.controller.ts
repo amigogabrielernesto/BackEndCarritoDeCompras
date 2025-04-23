@@ -13,6 +13,7 @@ import { OrdersService } from './orders.service';
 import { Order as OrderEntity } from '../../entities/orders.entity';
 import { OrderDto } from './orders.dto';
 import { AuthGuard } from '../auth/auth.guards';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 @Controller('orders')
 export class OrdersController {
@@ -21,6 +22,7 @@ export class OrdersController {
   @Get(':id')
   @HttpCode(200)
   @UseGuards(AuthGuard)
+  @ApiBearerAuth()
   getOrder(@Param('id', ParseUUIDPipe) id: string): Promise<OrderEntity> {
     return this.ordersService.getOrder(id);
   }
@@ -28,6 +30,7 @@ export class OrdersController {
   @Post()
   @HttpCode(201)
   @UseGuards(AuthGuard)
+  @ApiBearerAuth()
   addOrder(@Body() order: OrderDto): Promise<OrderEntity> {
     return this.ordersService.addOrder(order);
   }

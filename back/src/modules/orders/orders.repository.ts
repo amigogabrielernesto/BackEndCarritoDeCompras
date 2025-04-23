@@ -11,7 +11,7 @@ import { Order } from '../../entities/orders.entity';
 import { OrderDetail } from '../../entities/orderDetails.entity';
 import { Product } from '../../entities/products.entity';
 import { User } from '../../entities/users.entity';
-import { OrderDto } from './order.dto';
+import { OrderDto } from './orders.dto';
 
 @Injectable()
 export class OrdersRepository {

@@ -15,8 +15,10 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { CloudinaryFileUploadService } from './fileUploader.service';
 import { ProductsRepository } from '../products/products.repository';
 import { AuthGuard } from '../auth/auth.guards';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 @Controller('files')
+@ApiTags('Products')
 export class FileUploaderController {
   constructor(
     private readonly fileUploadService: CloudinaryFileUploadService,
@@ -24,6 +26,7 @@ export class FileUploaderController {
   ) {}
 
   @Post('uploadImage/:prodId')
+  @ApiBearerAuth()
   @UseInterceptors(FileInterceptor('image'))
   @UseGuards(AuthGuard)
   async uploadProductImage(

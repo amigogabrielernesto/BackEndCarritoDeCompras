@@ -14,10 +14,13 @@ import {
 } from '@nestjs/common';
 
 import { ProductsService } from './products.service';
-import { Product } from './product.interface';
 import { Product as ProductEntity } from '../../entities/products.entity';
+import { ProductPostDTO } from './productsPost.DTO';
 import { AuthGuard } from '../auth/auth.guards';
 import { RolesGuard } from 'src/guards/roles.guard';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { Roles } from 'src/decorators/roles.decorator';
+import { Role } from '../auth/roles.enum';
 
 @Controller('products')
 export class ProductsController {
@@ -36,6 +39,7 @@ export class ProductsController {
 
   @Get(':id')
   @HttpCode(200)
+  @ApiBearerAuth()
   getProductById(
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ProductEntity> {
@@ -45,12 +49,13 @@ export class ProductsController {
   @Post()
   @HttpCode(201)
   @UseGuards(AuthGuard)
-  createProduct(@Body() product: Omit<Product, 'id'>): Promise<string> {
+  createProduct(@Body() product: ProductPostDTO): Promise<string> {
     return this.productsService.createProduct(product);
   }
 
   @Put(':id')
   @HttpCode(200)
+  @Roles(Role.Admin)
   @UseGuards(AuthGuard, RolesGuard)
   modifyProductById(
     @Param('id', ParseUUIDPipe) id: string,
@@ -58,6 +63,7 @@ export class ProductsController {
   ): Promise<string> {
     return this.productsService.modifyProductById(id, product);
   }
+
   @Delete(':id')
   @HttpCode(200)
   @UseGuards(AuthGuard)

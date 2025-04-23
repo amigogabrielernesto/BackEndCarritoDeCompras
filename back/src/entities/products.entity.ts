@@ -3,7 +3,6 @@ import {
   Column,
   PrimaryGeneratedColumn,
   ManyToOne,
-  ManyToMany,
   OneToMany,
   JoinColumn,
 } from 'typeorm';
@@ -37,7 +36,7 @@ export class Product {
   })
   imgUrl: string;
 
-  @ManyToOne(() => Category, (category) => category.products, { cascade: true })
+  @ManyToOne(() => Category, (category) => category.products)
   @JoinColumn({ name: 'categoryId' })
   category: Category;
 

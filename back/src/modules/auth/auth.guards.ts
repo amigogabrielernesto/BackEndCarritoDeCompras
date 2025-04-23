@@ -28,8 +28,8 @@ export class AuthGuard implements CanActivate {
       request.user = payload;
       console.log(payload);
       return true;
-    } catch (err) {
-      throw new UnauthorizedException('Invalid Token');
+    } catch (error) {
+      throw new UnauthorizedException('Invalid Token: ', error);
     }
   }
 }

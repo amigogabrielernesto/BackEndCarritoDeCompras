@@ -4,7 +4,7 @@ export interface Product {
   name: string;
   description: string;
   price: number;
-  stock: boolean;
+  stock: number;
   category: string;
   imgUrl: string;
 }

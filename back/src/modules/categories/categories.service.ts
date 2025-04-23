@@ -12,4 +12,13 @@ export class CategoriesService {
   addCategories() {
     return this.categoriesRepository.addCategories();
   }
+
+  //_________________________________________________________
+  getCategoryById(id: string) {
+    return this.categoriesRepository.getCategoryById(id);
+  }
+
+  getCategoryByName(name: string) {
+    return this.categoriesRepository.getCategoryByName(name);
+  }
 }

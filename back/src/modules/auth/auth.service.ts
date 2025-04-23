@@ -18,6 +18,9 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
+  //--------------------------------------------------------------------------------------
+  // email: string | undefined,
+  // password: string | undefined,
   async userLogin({ email, password }: UserSignInDTO): Promise<object> {
     const user: User | null = await this.usersRepository.getUserByEmail(email);
     if (!user || !(await bcrypt.compare(password, user.password))) {
@@ -35,6 +38,7 @@ export class AuthService {
     return { success: 'Logged Succesfully with token', access_token };
   }
 
+  //--------------------------------------------------------------------------------------
   async userSignUp(nuevoUser: UserSignUpDTO) {
     const user: User | null = await this.usersRepository.getUserByEmail(
       nuevoUser.email,
@@ -43,10 +47,10 @@ export class AuthService {
       throw new ConflictException('The user already exists');
     }
 
-    if (nuevoUser.password !== nuevoUser.password2) {
+    if (nuevoUser.password !== nuevoUser.confirmPassword) {
       throw new ConflictException('Passwords are not equals!!!');
     }
-    const { password2, ...usuarioParaCrear } = nuevoUser;
+    const { confirmPassword, ...usuarioParaCrear } = nuevoUser;
     return await this.usersRepository.createUser(usuarioParaCrear);
   }
 }

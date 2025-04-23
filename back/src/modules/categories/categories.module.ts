@@ -11,6 +11,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
   imports: [TypeOrmModule.forFeature([Category])],
   providers: [CategoriesService, CategoriesRepository],
   controllers: [CategoriesController],
+  exports: [CategoriesRepository],
 })
 export class CategoriesModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

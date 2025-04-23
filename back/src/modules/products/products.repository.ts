@@ -6,16 +6,21 @@ import {
   NotFoundException,
   ConflictException,
 } from '@nestjs/common';
-import { Product as ProductEntity } from '../../entities/products.entity';
+import {
+  Product,
+  Product as ProductEntity,
+} from '../../entities/products.entity';
 import { Category as CategoryEntity } from '../../entities/categories.entity';
+import { CategoriesRepository } from '../categories/categories.repository';
+import { ProductPostDTO } from './productsPost.DTO';
+import { Product as IProduct } from './product.interface';
 
 @Injectable()
 export class ProductsRepository {
   constructor(
     @InjectRepository(ProductEntity)
     private readonly productRepository: Repository<ProductEntity>,
-    @InjectRepository(CategoryEntity)
-    private readonly categoryRepository: Repository<CategoryEntity>,
+    private readonly categoryRepository: CategoriesRepository,
   ) {}
 
   async getProducts(): Promise<ProductEntity[]> {
@@ -36,7 +41,7 @@ export class ProductsRepository {
     return producto;
   }
 
-  async createProduct(product: Omit<ProductEntity, 'id'>): Promise<string> {
+  async createProduct(product: ProductPostDTO): Promise<string> {
     const existing = await this.productRepository.findOneBy({
       name: product.name,
     });
@@ -44,7 +49,24 @@ export class ProductsRepository {
       throw new ConflictException('❌ This product is already exists!!');
     }
 
-    const newProduct = this.productRepository.create(product);
+    const category = await this.categoryRepository.getCategoryById(
+      product.categoryId,
+    );
+
+    if (!category) {
+      throw new NotFoundException('❌ This category does not exist!!');
+    }
+
+    const newProduct = new Product();
+    newProduct.name = product.name;
+    newProduct.description = product.description;
+    newProduct.price = product.price;
+    newProduct.stock = product.stock;
+    newProduct.imgUrl = product.imgUrl;
+    newProduct.category = category;
+
+    const producto = this.productRepository.create(newProduct);
+    console.log(producto);
     await this.productRepository.save(newProduct);
     return newProduct.id;
   }
@@ -80,7 +102,7 @@ export class ProductsRepository {
       'C:/Users/amigo/OneDrive/Documentos/GitHub/PM4BE-amigogabrielernesto/back/src/assets/archivoCargaInicial.js';
     const rawData = fs.readFileSync(filePath, 'utf-8');
 
-    let data: Omit<ProductEntity, 'id'>[] = [];
+    let data: Omit<IProduct, 'id'>[] = [];
     try {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       data = JSON.parse(rawData);
@@ -89,23 +111,28 @@ export class ProductsRepository {
       return 'error';
     }
 
-    const newProducts: ProductEntity[] = [];
-
     for (const prod of data) {
-      const category = await this.categoryRepository.findOneBy({
-        name: prod.category.name,
-      });
+      const category = await this.categoryRepository.getCategoryByName(
+        prod.category,
+      );
 
+      console.log(category);
       if (!category) {
-        throw new Error(`Category not found for ${prod.category.name}`);
+        throw new Error(`Category ID not found for ${prod.category}`);
       }
 
-      const newProduct = this.productRepository.create({ ...prod, category });
-      newProducts.push(newProduct);
+      const newProduct = new Product();
+      newProduct.name = prod.name;
+      newProduct.description = prod.description;
+      newProduct.price = prod.price;
+      newProduct.stock = prod.stock;
+      newProduct.category = category;
+
+      const producto = this.productRepository.create(newProduct);
+      await this.productRepository.save(producto);
+      console.log('Producto agregado: ', producto.name, producto.category.id);
     }
 
-    await this.productRepository.save(newProducts);
-    console.log('Productos agregados');
     return 'productos agregados';
   }
 }

@@ -1,8 +1,17 @@
 /* eslint-disable prettier/prettier */
-import { Controller, Get, Post, HttpCode } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  HttpCode,
+  ParseUUIDPipe,
+  Param,
+} from '@nestjs/common';
 import { CategoriesService } from './categories.service';
 import { Category } from '../../entities/categories.entity';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Products Categories')
 @Controller('categories')
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
@@ -17,5 +26,20 @@ export class CategoriesController {
   @HttpCode(201)
   addCategories() {
     return this.categoriesService.addCategories();
+  }
+
+  //==============================================
+  @Get('name/:name')
+  @HttpCode(200)
+  getCategoryByName(@Param('name') name: string): Promise<Category | null> {
+    return this.categoriesService.getCategoryByName(name);
+  }
+
+  @Get(':id')
+  @HttpCode(200)
+  getCategoryById(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<Category | null> {
+    return this.categoriesService.getCategoryById(id);
   }
 }

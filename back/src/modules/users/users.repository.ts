@@ -3,15 +3,13 @@ import { Repository } from 'typeorm';
 import {
   Injectable,
   NotFoundException,
-  BadRequestException,
   ConflictException,
   InternalServerErrorException,
 } from '@nestjs/common';
 import { User as UserEntity } from '../../entities/users.entity';
-import { Order } from '../../entities/orders.entity';
-import { Auth } from '../auth/auth.interface';
 import { UserSignUpDTO } from '../users/userSignUp.DTO';
 import * as bcrypt from 'bcrypt';
+import { UserPutDTO } from './userPut.DTO';
 
 @Injectable()
 export class UsersRepository {
@@ -28,11 +26,12 @@ export class UsersRepository {
       throw new NotFoundException('❌ No users found');
     }
     return usuarios.map(
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       ({ password, ...userWithoutPassword }) => userWithoutPassword,
     );
   }
 
-  async getById(id: string): Promise<Omit<UserEntity, 'password'>> {
+  async getById(id: string): Promise<Omit<UserEntity, 'password' | 'isAdmin'>> {
     const usuario = await this.userRepository.findOne({
       where: { id: id },
       relations: ['orders'],
@@ -42,7 +41,7 @@ export class UsersRepository {
       throw new NotFoundException(`❌ No user found with ID ${id} !!`);
     }
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { password, ...userWithoutPassword } = usuario;
+    const { password, isAdmin, ...userWithoutPassword } = usuario;
     return userWithoutPassword;
   }
 
@@ -55,7 +54,7 @@ export class UsersRepository {
   }
 
   async createUser(
-    user: Omit<UserSignUpDTO, 'password2'>,
+    user: Omit<UserSignUpDTO, 'confirmPassword'>,
   ): Promise<Omit<UserEntity, 'password'>> {
     const existing = await this.userRepository.findOneBy({ email: user.email });
     if (existing) {
@@ -74,20 +73,24 @@ export class UsersRepository {
     return userSinPass;
   }
 
-  async putById(id: string, updateData: Partial<UserEntity>): Promise<string> {
+  async putById(id: string, updateData: UserPutDTO): Promise<string> {
     const user = await this.userRepository.findOneBy({ id });
 
     if (!user) {
       throw new NotFoundException(`❌ No users found  with id ${id} !!`);
     }
 
-    const updatedUser = this.userRepository.merge(user, updateData);
-    return id;
+    const mergeUser = this.userRepository.merge(user, updateData);
+    await this.userRepository.save(mergeUser);
+    return id + ' was updated';
   }
 
   async deleteById(id: string): Promise<string> {
-    const user = await this.userRepository.findOneBy({ id });
-
+    const user = await this.userRepository.findOne({
+      where: { id: id },
+      relations: ['orders'],
+    });
+    console.log(user);
     if (!user) {
       throw new NotFoundException(`❌ Usuer with id ${id} not found!!!`);
     }
@@ -96,11 +99,22 @@ export class UsersRepository {
     return id;
   }
 
-  // async userLogin({ email, password }: Auth): Promise<boolean> {
-  //   const usuario = await this.userRepository.findOneBy({ email });
-  //   if (!usuario || usuario.password === password) {
-  //     throw new BadRequestException('❌ Credenciales inválidas');
-  //   }
-  //   return true;
-  // }
+  //---------------------------------------------------------------------------
+  async promoteToAdmin(id: string): Promise<string> {
+    const user = await this.userRepository.findOneBy({ id });
+
+    if (!user) {
+      throw new NotFoundException(`❌ No users found  with id ${id} !!`);
+    }
+
+    if (user.isAdmin) {
+      throw new NotFoundException(
+        `❌ User with id ${id} already has the Admin role !!`,
+      );
+    }
+
+    const updatedUser = { ...user, isAdmin: true };
+    await this.userRepository.save(updatedUser);
+    return id + ' Ahora tiene el role Admin';
+  }
 }
