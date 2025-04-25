@@ -5,4 +5,6 @@ export class ProductPutDTO extends PickType(ProductPostDTO, [
   'description',
   'price',
   'stock',
+  'categoryId',
+  'imgUrl',
 ]) {}

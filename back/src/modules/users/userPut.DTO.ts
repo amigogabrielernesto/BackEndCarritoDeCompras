@@ -8,4 +8,5 @@ export class UserPutDTO extends PickType(UserSignUpDTO, [
   'city',
   'country',
   'phone',
+  'password',
 ]) {}

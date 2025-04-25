@@ -7,7 +7,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from '../../entities/users.entity';
 import { Order } from '../../entities/orders.entity';
 import { UsersRepository } from './users.repository';
-//import { AuthController } from '../auth/auth.controller';
 
 @Module({
   imports: [TypeOrmModule.forFeature([User, Order])],

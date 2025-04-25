@@ -2,6 +2,7 @@
 import { Injectable } from '@nestjs/common';
 import { ProductsRepository } from './products.repository';
 import { Product } from '../../entities/products.entity';
+import { ProductPutDTO } from './porductsPut.DTO';
 
 @Injectable()
 export class ProductsService {
@@ -26,7 +27,7 @@ export class ProductsService {
     return this.productsRepository.createProduct(product);
   }
 
-  modifyProductById(id: string, product) {
+  modifyProductById(id: string, product: ProductPutDTO) {
     return this.productsRepository.putById(id, product);
   }
 

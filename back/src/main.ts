@@ -1,7 +1,7 @@
 /* eslint-disable prettier/prettier */
 import { NestFactory } from '@nestjs/core';
-import { LoggerGlobal } from './middlewares/logger';
 import { ValidationPipe } from '@nestjs/common';
+import { LoggerGlobal } from './middlewares/logger';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 

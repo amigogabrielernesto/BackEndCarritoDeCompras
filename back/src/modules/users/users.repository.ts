@@ -101,6 +101,13 @@ export class UsersRepository {
         `❌ Email already in use: ${usuario.email} !!`,
       );
     }
+
+    const hash = await bcrypt.hash(updateData.password, 10);
+    if (!hash) {
+      throw new InternalServerErrorException('Problem with the bcrypt library');
+    }
+
+    updateData.password = hash;
     const mergeUser = this.userRepository.merge(user, updateData);
     await this.userRepository.save(mergeUser);
     return id + ' was updated';

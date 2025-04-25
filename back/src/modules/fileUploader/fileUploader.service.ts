@@ -16,11 +16,9 @@ export class CloudinaryFileUploadService {
     file: Express.Multer.File,
     id: string,
   ): Promise<string> {
-    console.log(this.productsRepository);
     const producto = await this.productsRepository.getById(id);
-    console.log(producto);
     const resultado = await this.fileUploadRepository.uploadImage(file);
-    console.log(resultado);
-    return this.productsRepository.putById(id, { imgUrl: resultado.url });
+    console.log(producto, resultado);
+    return this.productsRepository.putImgUrl0ById(id, resultado.url);
   }
 }

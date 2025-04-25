@@ -16,6 +16,7 @@ import { CategoriesRepository } from '../categories/categories.repository';
 import { ProductPostDTO } from './productsPost.DTO';
 import { Product as IProduct } from './product.interface';
 import { prodCargaInicial } from '../../assets/archivoCargaInicial';
+import { ProductPutDTO } from './porductsPut.DTO';
 
 @Injectable()
 export class ProductsRepository {
@@ -88,18 +89,33 @@ export class ProductsRepository {
     return newProduct.id;
   }
 
-  async putById(
-    id: string,
-    productData: Partial<ProductEntity>,
-  ): Promise<string> {
-    const product = await this.productRepository.findOneBy({ id });
+  async putById(id: string, product: ProductPutDTO): Promise<string> {
+    const prodBuscado = await this.productRepository.findOneBy({ id });
 
-    if (!product) {
+    if (!prodBuscado) {
       throw new NotFoundException(`❌ No Product found  with id ${id} !!`);
     }
 
-    const updatedProduct = this.productRepository.merge(product, productData);
+    const categoria = await this.categoryRepository.getCategoryById(
+      product.categoryId,
+    );
+    if (!categoria) {
+      throw new NotFoundException(`❌ Category ID ${id} does not exist.  !!`);
+    }
+
+    const updatedProduct = this.productRepository.merge(prodBuscado, product);
     await this.productRepository.save(updatedProduct);
+    return id;
+  }
+
+  async putImgUrl0ById(id: string, imgUrl: string): Promise<string> {
+    const prodBuscado = await this.productRepository.findOneBy({ id });
+    if (!prodBuscado) {
+      throw new NotFoundException(`❌ No Product found  with id ${id} !!`);
+    }
+
+    prodBuscado.imgUrl = imgUrl;
+    await this.productRepository.save(prodBuscado);
     return id;
   }
 

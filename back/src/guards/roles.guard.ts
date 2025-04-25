@@ -27,7 +27,7 @@ export class RolesGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest();
     const user = request.user;
-    console.log('usuario en roles.guard:', user);
+    //console.log('usuario en roles.guard:', user);
 
     const hasRole = () =>
       requiredRoles.some((role) => user?.roles?.includes(role));
