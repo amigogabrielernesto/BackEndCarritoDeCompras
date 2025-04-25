@@ -12,6 +12,7 @@ import { OrderDetail } from '../../entities/orderDetails.entity';
 import { Product } from '../../entities/products.entity';
 import { User } from '../../entities/users.entity';
 import { OrderDto } from './orders.dto';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class OrdersRepository {
@@ -24,6 +25,7 @@ export class OrdersRepository {
     private readonly userRepository: Repository<User>,
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
+    private readonly jwtService: JwtService,
   ) {}
 
   async getOrder(id: string): Promise<Order> {
@@ -47,14 +49,21 @@ export class OrdersRepository {
     return ordenConDetalles;
   }
 
-  async addOrder(order: OrderDto): Promise<Order> {
+  async addOrder(order: OrderDto, req): Promise<Order> {
     const { userId, products } = order;
-    //console.log(userId, products);
+
+    if (req.user.id !== userId) {
+      throw new NotFoundException(
+        `You can not order using the userId of another user.`,
+      );
+    }
+
     const user = await this.userRepository.findOne({ where: { id: userId } });
     if (!user) {
       console.log('usuario no encontrado');
       throw new NotFoundException(`User not found for ${order.userId}`);
     }
+
     //console.log(user);
     const productos: Product[] = [];
     let total = 0;

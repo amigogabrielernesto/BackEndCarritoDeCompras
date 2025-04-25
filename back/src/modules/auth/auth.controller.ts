@@ -3,7 +3,7 @@ import { AuthService } from './auth.service';
 import { UserSignInDTO } from '../users/userSignIn.DTO';
 import { UserSignUpDTO } from '../users/userSignUp.DTO';
 import { User } from 'src/entities/users.entity';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 //import { AuthGuard } from './auth.guards';
 
 @Controller('auth')
@@ -12,12 +12,14 @@ export class AuthController {
 
   @Post('signin')
   @HttpCode(201)
+  @ApiOperation({ summary: 'User Login (email and  password)' })
   async userLogin(@Body() auth: UserSignInDTO): Promise<object> {
     return this.authService.userLogin(auth);
   }
 
   @Post('signup')
   @HttpCode(201)
+  @ApiOperation({ summary: 'User creation' })
   async userSignUp(
     @Body() user: UserSignUpDTO,
   ): Promise<Omit<User, 'password'>> {

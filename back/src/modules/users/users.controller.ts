@@ -10,6 +10,7 @@ import {
   HttpCode,
   UseGuards,
   ParseUUIDPipe,
+  Req,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { User as UserEntity } from '../../entities/users.entity';
@@ -17,8 +18,7 @@ import { AuthGuard } from '../auth/auth.guards';
 import { RolesGuard } from 'src/guards/roles.guard';
 import { Roles } from 'src/decorators/roles.decorator';
 import { Role } from '../auth/roles.enum';
-import { ApiBearerAuth } from '@nestjs/swagger';
-import { UserSignUpDTO } from './userSignUp.DTO';
+import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { UserPutDTO } from './userPut.DTO';
 
 @Controller('users')
@@ -30,6 +30,8 @@ export class UsersController {
   @Roles(Role.Admin)
   @UseGuards(AuthGuard, RolesGuard)
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Report with all users created in the DB' })
+  @ApiResponse({ status: 404, description: 'No users defined in the database' })
   getUsers(
     @Query('page') page: string = '1',
     @Query('limit') limit: string = '5',
@@ -38,10 +40,24 @@ export class UsersController {
     return this.usersService.getUsers();
   }
 
+  @Get('admin')
+  @HttpCode(200)
+  @Roles(Role.Admin)
+  @UseGuards(AuthGuard, RolesGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary:
+      'Ruta de prueba para saber si la persona que esta logueada es admin o no.',
+  })
+  getAdmin(): string {
+    return 'You are here because you are an Admnistrator!!!!';
+  }
+
   @Get(':id')
   @HttpCode(200)
   @UseGuards(AuthGuard)
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Report with all users created in the DB' })
   getUserById(
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<Omit<UserEntity, 'password' | 'isAdmin'>> {
@@ -54,6 +70,7 @@ export class UsersController {
   @Roles(Role.Admin)
   @UseGuards(AuthGuard, RolesGuard)
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'End Point to promote User into Admin' })
   promotoToAdmin(@Param('id', ParseUUIDPipe) id: string): Promise<string> {
     return this.usersService.promoteToAdmin(id);
   }
@@ -63,6 +80,7 @@ export class UsersController {
   @HttpCode(200)
   @UseGuards(AuthGuard)
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Modify users data' })
   modifyUserById(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() user: UserPutDTO,
@@ -74,15 +92,8 @@ export class UsersController {
   @HttpCode(200)
   @UseGuards(AuthGuard)
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Deletion of User' })
   deleteUserById(@Param('id', ParseUUIDPipe) id: string): Promise<string> {
     return this.usersService.deleteUserById(id);
-  }
-
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(Role.Admin)
-  @Get('admin')
-  //@UseGuards(AuthGuard, RolesGuard)
-  getAdmin() {
-    return 'ruta protegida solo para administradores';
   }
 }

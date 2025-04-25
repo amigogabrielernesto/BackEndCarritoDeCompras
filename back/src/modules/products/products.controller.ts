@@ -21,6 +21,7 @@ import { RolesGuard } from 'src/guards/roles.guard';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { Roles } from 'src/decorators/roles.decorator';
 import { Role } from '../auth/roles.enum';
+import { ProductPutDTO } from './porductsPut.DTO';
 
 @Controller('products')
 export class ProductsController {
@@ -48,7 +49,9 @@ export class ProductsController {
 
   @Post()
   @HttpCode(201)
-  @UseGuards(AuthGuard)
+  @Roles(Role.Admin)
+  @UseGuards(AuthGuard, RolesGuard)
+  @ApiBearerAuth()
   createProduct(@Body() product: ProductPostDTO): Promise<string> {
     return this.productsService.createProduct(product);
   }
@@ -57,9 +60,10 @@ export class ProductsController {
   @HttpCode(200)
   @Roles(Role.Admin)
   @UseGuards(AuthGuard, RolesGuard)
+  @ApiBearerAuth()
   modifyProductById(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() product,
+    @Body() product: ProductPutDTO,
   ): Promise<string> {
     return this.productsService.modifyProductById(id, product);
   }
@@ -67,6 +71,7 @@ export class ProductsController {
   @Delete(':id')
   @HttpCode(200)
   @UseGuards(AuthGuard)
+  @ApiBearerAuth()
   deleteProductById(@Param('id', ParseUUIDPipe) id: string): Promise<string> {
     return this.productsService.deleteProductById(id);
   }

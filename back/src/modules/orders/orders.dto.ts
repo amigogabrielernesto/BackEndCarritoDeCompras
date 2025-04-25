@@ -24,17 +24,26 @@ export class OrderDto {
   @IsNotEmpty({ message: 'The UserID is mandatory.' })
   @ApiProperty({
     description: 'The UerID in the formt of IIID',
-    example: 'fe6d1baf-8e51-4302-a8fe-7b69123db5f4',
+    example: '38a7374d-bd18-4664-a29a-aca6674cfd04',
   })
   userId: string;
 
-  @IsArray({ message: 'Products should an array.' })
-  @ArrayMinSize(1, { message: 'The array should have 1 product.' })
+  @IsArray({ message: 'Products should be an array.' })
+  @ArrayMinSize(1, { message: 'The array, at least, should have 1 product.' })
   @ValidateNested({ each: true })
   @Type(() => ProductoDTO)
   @ApiProperty({
-    description: 'This should an array of Product ID  in the format of IIID',
-    example: 'fe6d1baf-8e51-4302-a8fe-7b69123db5f4',
+    type: ProductoDTO,
+    isArray: true,
+    description: 'This should be an array of Product ID  in the format of IIID',
+    example: [
+      {
+        id: '9ce87970-f4da-450f-b321-7e3ecdaf6d54',
+      },
+      {
+        id: '8e83435a-a625-492d-bda6-c8c7312f1901',
+      },
+    ],
   })
   products: ProductoDTO[];
 }

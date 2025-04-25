@@ -25,6 +25,7 @@ export class ProductsRepository {
 
   async getProducts(): Promise<ProductEntity[]> {
     const productos = await this.productRepository.find({
+      relations: ['category'],
       order: { name: 'ASC' },
     });
     if (productos.length === 0) {
@@ -34,7 +35,10 @@ export class ProductsRepository {
   }
 
   async getById(id: string): Promise<ProductEntity> {
-    const producto = await this.productRepository.findOneBy({ id });
+    const producto = await this.productRepository.findOne({
+      where: { id },
+      relations: ['category'],
+    });
     if (!producto) {
       throw new NotFoundException(`❌ Product with ID ${id} not found`);
     }

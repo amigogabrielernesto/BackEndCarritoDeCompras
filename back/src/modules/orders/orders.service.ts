@@ -9,8 +9,8 @@ import { OrderDto } from './orders.dto';
 export class OrdersService {
   constructor(private readonly ordersRepository: OrdersRepository) {}
 
-  addOrder(order: OrderDto): Promise<Order> {
-    return this.ordersRepository.addOrder(order);
+  addOrder(order: OrderDto, req) {
+    return this.ordersRepository.addOrder(order, req);
   }
 
   getOrder(id: string): Promise<Order> {

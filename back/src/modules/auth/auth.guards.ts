@@ -5,31 +5,50 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { Observable } from 'rxjs';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(private readonly jwtService: JwtService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    let request = context.switchToHttp().getRequest();
-    const token = request.headers['authorization']?.split(' ')[1] ?? '';
-    console.log(token);
+    const request = context.switchToHttp().getRequest();
 
+    if (typeof request.headers['authorization'] !== 'string') {
+      throw new UnauthorizedException(
+        'You must be Logged In or Authorization missing',
+      );
+    }
+    const authHeader = request.headers['authorization'];
+
+    if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
+      throw new UnauthorizedException(
+        'Invalid or missing authorization header',
+      );
+    }
+
+    const token = authHeader.split(' ')[1];
     if (!token) {
       throw new UnauthorizedException('Bearer token not found');
     }
 
+    if (typeof process.env.JWT_SECRET !== 'string') {
+      throw new UnauthorizedException(
+        'Invalid or missing configuration of the secret Phrase',
+      );
+    }
+    const fraseSecreta: string = process.env.JWT_SECRET;
+
     try {
-      const secret = process.env.JWT_SECRET;
-      const payload = await this.jwtService.verify(token, { secret });
+      const jwtService = new JwtService({ secret: fraseSecreta });
+      const payload = await jwtService.verify(token);
+      console.log('1ra payload:', payload);
       payload.iat = new Date(payload.iat * 1000);
       payload.exp = new Date(payload.exp * 1000);
       request.user = payload;
-      console.log(payload);
+      console.log('request.user y 2do payload:', request.user, payload);
       return true;
-    } catch (error) {
-      throw new UnauthorizedException('Invalid Token: ', error);
+    } catch (err) {
+      throw new UnauthorizedException('Invalid Token: ', err);
     }
   }
 }

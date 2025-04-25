@@ -27,11 +27,14 @@ export class RolesGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest();
     const user = request.user;
+    console.log('usuario en roles.guard:', user);
 
-    const hasRole = user?.roles?.some((role: Role) =>
-      requiredRoles.includes(role),
-    );
-    if (!hasRole) {
+    const hasRole = () =>
+      requiredRoles.some((role) => user?.roles?.includes(role));
+
+    console.log('rolesrequeridos y hasRole:', requiredRoles, hasRole());
+
+    if (!hasRole()) {
       throw new ForbiddenException(
         'You do not have permission and are not allowed to access this route',
       );

@@ -8,12 +8,13 @@ import {
   Body,
   HttpCode,
   ParseUUIDPipe,
+  Req,
 } from '@nestjs/common';
 import { OrdersService } from './orders.service';
 import { Order as OrderEntity } from '../../entities/orders.entity';
 import { OrderDto } from './orders.dto';
 import { AuthGuard } from '../auth/auth.guards';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation } from '@nestjs/swagger';
 
 @Controller('orders')
 export class OrdersController {
@@ -23,6 +24,7 @@ export class OrdersController {
   @HttpCode(200)
   @UseGuards(AuthGuard)
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Obtener la orden de un pedido especifico' })
   getOrder(@Param('id', ParseUUIDPipe) id: string): Promise<OrderEntity> {
     return this.ordersService.getOrder(id);
   }
@@ -31,7 +33,9 @@ export class OrdersController {
   @HttpCode(201)
   @UseGuards(AuthGuard)
   @ApiBearerAuth()
-  addOrder(@Body() order: OrderDto): Promise<OrderEntity> {
-    return this.ordersService.addOrder(order);
+  @ApiOperation({ summary: 'Create an Order with selected products' })
+  @ApiBody({ type: OrderDto })
+  addOrder(@Body() order: OrderDto, @Req() req: Request) {
+    return this.ordersService.addOrder(order, req);
   }
 }

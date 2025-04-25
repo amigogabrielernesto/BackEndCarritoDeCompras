@@ -26,7 +26,7 @@ export class UserSignUpDTO {
   @IsNotEmpty({ message: 'The email is mandatory.' })
   @ApiProperty({
     description: 'The email must have a valid format',
-    example: 'gabriel.amigo@example.com',
+    example: 'amigogabrielernesto@example.com',
   })
   email: string;
 
@@ -80,7 +80,7 @@ export class UserSignUpDTO {
   @ApiProperty({
     description:
       'It should have between 8 and 15 characteres, having at least one lowercase, one uppercase, one number and one special character (!@#$%^&*).',
-    example: 'TEmporal2025$$',
+    example: 'Clave123%%',
   })
   password: string;
 
