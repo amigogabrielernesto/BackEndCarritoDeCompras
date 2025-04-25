@@ -11,6 +11,8 @@ import {
   UseGuards,
   ParseUUIDPipe,
   Req,
+  ParseIntPipe,
+  DefaultValuePipe,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { User as UserEntity } from '../../entities/users.entity';
@@ -30,14 +32,14 @@ export class UsersController {
   @Roles(Role.Admin)
   @UseGuards(AuthGuard, RolesGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Report with all users created in the DB' })
+  @ApiOperation({ summary: 'Paginated report with Users created in the DB' })
   @ApiResponse({ status: 404, description: 'No users defined in the database' })
   getUsers(
-    @Query('page') page: string = '1',
-    @Query('limit') limit: string = '5',
-  ): Promise<Omit<UserEntity, 'password'>[]> {
-    console.log('page', page, 'y limit', limit);
-    return this.usersService.getUsers();
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('limit', new DefaultValuePipe(5), ParseIntPipe) limit: number,
+  ) {
+    // ya estan convertidos a numerico console.log('page', page, 'y limit', limit);
+    return this.usersService.getUsers(page, limit);
   }
 
   @Get('admin')

@@ -6,6 +6,7 @@ import { User } from 'src/entities/users.entity';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 //import { AuthGuard } from './auth.guards';
 
+@ApiTags('User creation (SignUP) and user login (SignIn)')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}

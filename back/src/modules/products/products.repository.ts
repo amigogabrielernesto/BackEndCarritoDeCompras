@@ -5,6 +5,7 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import {
   Product,
@@ -14,6 +15,7 @@ import { Category as CategoryEntity } from '../../entities/categories.entity';
 import { CategoriesRepository } from '../categories/categories.repository';
 import { ProductPostDTO } from './productsPost.DTO';
 import { Product as IProduct } from './product.interface';
+import { prodCargaInicial } from '../../assets/archivoCargaInicial';
 
 @Injectable()
 export class ProductsRepository {
@@ -23,15 +25,26 @@ export class ProductsRepository {
     private readonly categoryRepository: CategoriesRepository,
   ) {}
 
-  async getProducts(): Promise<ProductEntity[]> {
-    const productos = await this.productRepository.find({
+  async getProducts(
+    page: number,
+    limit: number,
+  ): Promise<{
+    page: number;
+    limit: number;
+    productos: ProductEntity[];
+  }> {
+    const skip = (page - 1) * limit;
+    const [productos, total] = await this.productRepository.findAndCount({
+      skip,
+      take: limit,
       relations: ['category'],
       order: { name: 'ASC' },
     });
-    if (productos.length === 0) {
+
+    if (!productos) {
       throw new NotFoundException('❌ No Products found');
     }
-    return productos;
+    return { page, limit, productos };
   }
 
   async getById(id: string): Promise<ProductEntity> {
@@ -102,27 +115,28 @@ export class ProductsRepository {
   }
 
   async initialLoad(): Promise<string> {
-    const filePath =
-      'C:/Users/amigo/OneDrive/Documentos/GitHub/PM4BE-amigogabrielernesto/back/src/assets/archivoCargaInicial.js';
-    const rawData = fs.readFileSync(filePath, 'utf-8');
+    const lenData = prodCargaInicial.length;
+    let qty = 0;
+    for (const prod of prodCargaInicial) {
+      const existing = await this.productRepository.findOneBy({
+        name: prod.name,
+      });
+      if (existing) {
+        console.log(
+          `Product Name already exists ${prod.name}. It will not be added`,
+        );
+        continue;
+      }
 
-    let data: Omit<IProduct, 'id'>[] = [];
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      data = JSON.parse(rawData);
-    } catch (error) {
-      console.error('Error al parsear el JSON:', error);
-      return 'error';
-    }
-
-    for (const prod of data) {
       const category = await this.categoryRepository.getCategoryByName(
         prod.category,
       );
 
-      console.log(category);
       if (!category) {
-        throw new Error(`Category ID not found for ${prod.category}`);
+        console.log(
+          `Category ID ${prod.category} not found for ${prod.name} . It will not be added`,
+        );
+        continue;
       }
 
       const newProduct = new Product();
@@ -132,11 +146,24 @@ export class ProductsRepository {
       newProduct.stock = prod.stock;
       newProduct.category = category;
 
-      const producto = this.productRepository.create(newProduct);
-      await this.productRepository.save(producto);
-      console.log('Producto agregado: ', producto.name, producto.category.id);
+      try {
+        const producto = this.productRepository.create(newProduct);
+        await this.productRepository.save(producto);
+        console.log('Producto agregado: ', producto.name, producto.category.id);
+        qty++;
+      } catch (err) {
+        throw new InternalServerErrorException(
+          `Error al crear el producto en la base de datos. Se cancela el proceso completo. ${err}`,
+        );
+      }
     }
 
-    return 'productos agregados';
+    if (lenData !== qty) {
+      throw new ConflictException(
+        `Solo se crearon ${qty} de los ${lenData} que tenia el archivo de carga inicial`,
+      );
+    }
+
+    return `Cantidad de Productos agregados:  ${qty}`;
   }
 }

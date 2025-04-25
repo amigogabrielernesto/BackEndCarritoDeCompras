@@ -20,15 +20,30 @@ export class UsersRepository {
     // private readonly ordersRepository: Repository<Order>,
   ) {}
 
-  async getUsers(): Promise<Omit<UserEntity, 'password'>[]> {
-    const usuarios = await this.userRepository.find({ order: { name: 'ASC' } });
-    if (usuarios.length === 0) {
+  async getUsers(
+    page: number,
+    limit: number,
+  ): Promise<{
+    page: number;
+    limit: number;
+    usuarios: Omit<UserEntity, 'password' | 'isAdmin'>[];
+  }> {
+    const skip = (page - 1) * limit;
+    const [usuarios, total] = await this.userRepository.findAndCount({
+      skip,
+      take: limit,
+      order: { name: 'ASC' },
+    });
+
+    if (!usuarios) {
       throw new NotFoundException('❌ No users found');
     }
-    return usuarios.map(
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      ({ password, ...userWithoutPassword }) => userWithoutPassword,
+
+    const usuariosSinClave = usuarios.map(
+      ({ password, isAdmin, ...resto }) => resto,
     );
+
+    return { page, limit, usuarios: usuariosSinClave };
   }
 
   async getById(id: string): Promise<Omit<UserEntity, 'password' | 'isAdmin'>> {
@@ -80,6 +95,12 @@ export class UsersRepository {
       throw new NotFoundException(`❌ No users found  with id ${id} !!`);
     }
 
+    const usuario = await this.getUserByEmail(updateData.email);
+    if (usuario) {
+      throw new ConflictException(
+        `❌ Email already in use: ${usuario.email} !!`,
+      );
+    }
     const mergeUser = this.userRepository.merge(user, updateData);
     await this.userRepository.save(mergeUser);
     return id + ' was updated';

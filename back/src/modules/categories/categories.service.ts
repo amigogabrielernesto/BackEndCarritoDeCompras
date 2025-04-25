@@ -21,4 +21,8 @@ export class CategoriesService {
   getCategoryByName(name: string) {
     return this.categoriesRepository.getCategoryByName(name);
   }
+
+  addOneCategory(name): Promise<string> {
+    return this.categoriesRepository.addOneCategory(name);
+  }
 }

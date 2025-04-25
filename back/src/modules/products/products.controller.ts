@@ -11,6 +11,8 @@ import {
   HttpCode,
   UseGuards,
   ParseUUIDPipe,
+  ParseIntPipe,
+  DefaultValuePipe,
 } from '@nestjs/common';
 
 import { ProductsService } from './products.service';
@@ -18,7 +20,7 @@ import { Product as ProductEntity } from '../../entities/products.entity';
 import { ProductPostDTO } from './productsPost.DTO';
 import { AuthGuard } from '../auth/auth.guards';
 import { RolesGuard } from 'src/guards/roles.guard';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { Roles } from 'src/decorators/roles.decorator';
 import { Role } from '../auth/roles.enum';
 import { ProductPutDTO } from './porductsPut.DTO';
@@ -30,12 +32,16 @@ export class ProductsController {
 
   @Get()
   @HttpCode(200)
+  @ApiOperation({ summary: 'Paginated report with Products created in the DB' })
+  @ApiResponse({
+    status: 404,
+    description: 'There are no Products defined in the database',
+  })
   getProducts(
-    @Query('page') page: string = '1',
-    @Query('limit') limit: string = '5',
-  ): Promise<ProductEntity[]> {
-    console.log('page', page, 'y limit', limit);
-    return this.productsService.getProducts();
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('limit', new DefaultValuePipe(5), ParseIntPipe) limit: number,
+  ) {
+    return this.productsService.getProducts(page, limit);
   }
 
   @Get(':id')

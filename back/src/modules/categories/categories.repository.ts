@@ -1,14 +1,14 @@
-import * as fs from 'fs';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityRepository, Repository } from 'typeorm';
 import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
-
-import { Product } from '../products/product.interface';
 import { Category as CategoryEntity } from '../../entities/categories.entity';
+import { prodCargaInicial } from '../../assets/archivoCargaInicial';
+import { CategoriesDTO } from './categories.DTO';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class CategoriesRepository {
@@ -39,7 +39,7 @@ export class CategoriesRepository {
     return categoria;
   }
 
-  async getCategoryByName(name: string): Promise<CategoryEntity> {
+  async getCategoryByName(name): Promise<CategoryEntity> {
     const categoria = await this.categoryRepository.findOne({
       where: { name },
     });
@@ -51,22 +51,12 @@ export class CategoriesRepository {
   }
 
   async addCategories(): Promise<string> {
-    console.log('en repositorio');
-    const filePath =
-      'C:/Users/amigo/OneDrive/Documentos/GitHub/PM4BE-amigogabrielernesto/back/src/assets/archivoCargaInicial.js';
-    const rawData = fs.readFileSync(filePath, 'utf-8');
+    const registros = prodCargaInicial.map((producto) => ({
+      name: producto.category,
+    }));
 
-    let data: Omit<Product, 'id'>[] = [];
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      data = JSON.parse(rawData);
-    } catch (error) {
-      console.error('Error al parsear el JSON:', error);
-      return 'error al parsear el JSON';
-    }
-
-    const registros = data.map((producto) => ({ name: producto.category }));
-    console.log('Valores registros:', registros);
+    console.log(`Cantidad de registros:`, registros.length);
+    console.log(registros);
 
     await this.categoryRepository
       .createQueryBuilder()
@@ -77,5 +67,24 @@ export class CategoriesRepository {
       .execute();
 
     return 'Categories added';
+  }
+
+  async addOneCategory(name: string): Promise<string> {
+    if (!name) {
+      throw new BadRequestException(
+        '❌ The category could not have an empty name.!!',
+      );
+    }
+    const existing = await this.categoryRepository.findOneBy({ name });
+
+    if (existing) {
+      throw new ConflictException('❌ This category already exists!!');
+    }
+
+    const newCategory = new CategoryEntity();
+    newCategory.name = name;
+    this.categoryRepository.create(newCategory);
+    const categoria = await this.categoryRepository.save(newCategory);
+    return categoria.id;
   }
 }

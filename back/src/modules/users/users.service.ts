@@ -8,8 +8,15 @@ import { UserPutDTO } from './userPut.DTO';
 export class UsersService {
   constructor(private usersRepository: UsersRepository) {}
 
-  getUsers(): Promise<Omit<User, 'password'>[]> {
-    return this.usersRepository.getUsers();
+  getUsers(
+    page,
+    limit,
+  ): Promise<{
+    page: number;
+    limit: number;
+    usuarios: Omit<User, 'password' | 'isAdmin'>[];
+  }> {
+    return this.usersRepository.getUsers(page, limit);
   }
 
   getUserById(id: string): Promise<Omit<User, 'password' | 'isAdmin'>> {
