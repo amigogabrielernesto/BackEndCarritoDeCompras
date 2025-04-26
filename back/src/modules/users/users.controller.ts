@@ -42,17 +42,17 @@ export class UsersController {
     return this.usersService.getUsers(page, limit);
   }
 
-  @Get('admin')
+  @Get('superadmin')
   @HttpCode(200)
-  @Roles(Role.Admin)
+  @Roles(Role.SuperAdmin)
   @UseGuards(AuthGuard, RolesGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary:
-      'Ruta de prueba para saber si la persona que esta logueada es admin o no.',
+      'Ruta de prueba para saber si la persona que esta logueada es SuperAdmin o no.',
   })
   getAdmin(): string {
-    return 'You are here because you are an Admnistrator!!!!';
+    return 'You are here because you are a  SUPER-SUPER-Admnistrator!!!!';
   }
 
   @Get(':id')

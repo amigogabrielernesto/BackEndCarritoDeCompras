@@ -10,11 +10,12 @@ import {
   Length,
   IsUUID,
 } from 'class-validator';
+import { OwnIsString } from 'src/decorators/stringValidator';
 
 export class ProductPostDTO {
-  @IsNotEmpty({ message: 'The name is mandatory.' })
-  @IsString({ message: 'The name must be text' })
-  @Length(5, 50, { message: 'The name must have between 5 and 50 characteres' })
+  @OwnIsString(50, {
+    message: 'The name is a mandatory text with 5 and 50 characters long',
+  })
   @ApiProperty({
     description: 'The name must have between 5 and 50 characteres',
     example: 'Logitech G502 Pro',

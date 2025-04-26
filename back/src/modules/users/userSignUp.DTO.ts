@@ -9,15 +9,16 @@ import {
   Length,
   Matches,
 } from 'class-validator';
-import { ownIsString } from 'src/decorators/stringValidator';
+import { OwnIsString } from 'src/decorators/stringValidator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UserSignUpDTO {
-  @IsNotEmpty({ message: 'The name is mandatory.' })
-  @IsString({ message: 'The name must be text' })
-  @Length(3, 80, { message: 'The name must have between 3 and 80 characteres' })
+  @OwnIsString(80, {
+    message:
+      'The name is mandatory and  must have between 5 and 80 characteres',
+  })
   @ApiProperty({
-    description: 'The name must have between 3 and 80 characteres',
+    description: 'The name must have between 5 and 80 characteres',
     example: 'gabriel',
   })
   name: string;
@@ -30,10 +31,9 @@ export class UserSignUpDTO {
   })
   email: string;
 
-  @IsString({ message: 'The address should be text.' })
-  @IsNotEmpty({ message: 'The address is mandatory.' })
-  @Length(3, 80, {
-    message: 'The address should have between 3 and 80 characteres.',
+  @OwnIsString(80, {
+    message:
+      'The address is mandatory and should have between 5 and 80 characteres.',
   })
   @ApiProperty({
     description: 'The address should have between 3 and 80 characteres',
@@ -50,8 +50,9 @@ export class UserSignUpDTO {
   })
   phone: number;
 
-  @ownIsString(20, {
-    message: 'The Country field smust have between 5 and 20 characters.',
+  @OwnIsString(20, {
+    message:
+      'The Country field is mandatory and must have between 5 and 20 characters.',
   })
   @ApiProperty({
     description: 'The Country field smust have between 5 and 20 characters',
@@ -59,7 +60,7 @@ export class UserSignUpDTO {
   })
   country: string;
 
-  @ownIsString(20, {
+  @OwnIsString(20, {
     message: 'The City field smust have between 5 and 20 characters.',
   })
   @ApiProperty({
@@ -95,4 +96,7 @@ export class UserSignUpDTO {
 
   @IsEmpty()
   isAdmin: boolean;
+
+  @IsEmpty()
+  sexo: string;
 }

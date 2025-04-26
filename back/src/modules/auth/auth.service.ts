@@ -2,6 +2,7 @@ import {
   Injectable,
   UnauthorizedException,
   ConflictException,
+  ConsoleLogger,
 } from '@nestjs/common';
 import { UsersRepository } from '../users/users.repository';
 import { User } from '../../entities/users.entity';
@@ -26,13 +27,22 @@ export class AuthService {
     if (!user || !(await bcrypt.compare(password, user.password))) {
       throw new UnauthorizedException('Not valid Credentials');
     }
+    console.log('sexo:', user.sexo);
+    let nivel = [Role.User];
+    if (user.sexo === 'SuperAdmin') {
+      nivel = [Role.SuperAdmin];
+    } else if (user.isAdmin) {
+      nivel = [Role.Admin];
+    }
 
     const jwtPayLoad = {
       sub: user.id,
       id: user.id,
       email: user.email,
-      roles: [user.isAdmin ? Role.Admin : Role.User],
+      roles: nivel,
     };
+
+    console.log('jwtPayLoad:', jwtPayLoad);
 
     const access_token = this.jwtService.sign(jwtPayLoad);
     return { success: 'Logged Succesfully with token', access_token };

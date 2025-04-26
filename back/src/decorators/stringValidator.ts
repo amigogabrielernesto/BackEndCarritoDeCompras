@@ -4,13 +4,13 @@ import {
   ValidationArguments,
 } from 'class-validator';
 
-export function ownIsString(
+export function OwnIsString(
   maxLength: number,
   validationOptions?: ValidationOptions,
 ) {
   return (object: any, propertyName: string) => {
     registerDecorator({
-      name: 'IsString',
+      name: 'OwnIsString',
       target: object.constructor,
       propertyName,
       options: validationOptions,
@@ -20,7 +20,7 @@ export function ownIsString(
           const [maxLength] = args.constraints;
           return (
             typeof value === 'string' &&
-            value.length >= 3 &&
+            value.length >= 5 &&
             value.length <= maxLength
           );
         },

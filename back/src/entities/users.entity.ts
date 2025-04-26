@@ -32,6 +32,9 @@ export class User {
   @Column({ type: 'varchar', length: 50, nullable: true })
   city: string;
 
+  @Column({ type: 'varchar', length: 10, nullable: true })
+  sexo: string;
+
   @OneToMany(() => Order, (order) => order.user, { cascade: true })
   orders: Order[];
 }
