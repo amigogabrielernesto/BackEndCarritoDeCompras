@@ -45,6 +45,7 @@ export class CategoriesRepository {
     });
 
     if (!categoria) {
+      console.log('No existe la categoria', name);
       throw new NotFoundException('❌ No Categories found');
     }
     return categoria;

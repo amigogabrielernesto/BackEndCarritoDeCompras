@@ -86,8 +86,9 @@ export class UsersController {
   modifyUserById(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() user: UserPutDTO,
+    @Req() req: Request,
   ): Promise<string> {
-    return this.usersService.modifyUserById(id, user);
+    return this.usersService.modifyUserById(id, user, req);
   }
 
   @Delete(':id')
@@ -95,7 +96,10 @@ export class UsersController {
   @UseGuards(AuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Deletion of User' })
-  deleteUserById(@Param('id', ParseUUIDPipe) id: string): Promise<string> {
-    return this.usersService.deleteUserById(id);
+  deleteUserById(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: Request,
+  ): Promise<string> {
+    return this.usersService.deleteUserById(id, req);
   }
 }

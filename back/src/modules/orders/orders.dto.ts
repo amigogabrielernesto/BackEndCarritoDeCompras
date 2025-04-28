@@ -43,6 +43,12 @@ export class OrderDto {
       {
         id: '8e83435a-a625-492d-bda6-c8c7312f1901',
       },
+      {
+        id: '159ca440-e32e-4782-a9d9-0822b1795988',
+      },
+      {
+        id: 'f9150c07-210c-4a13-8c9d-21f6c9252bfa',
+      },
     ],
   })
   products: ProductoDTO[];

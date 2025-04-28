@@ -137,6 +137,9 @@ export class ProductsRepository {
       const existing = await this.productRepository.findOneBy({
         name: prod.name,
       });
+
+      console.log('lectura de los porducto:', prod);
+
       if (existing) {
         console.log(
           `Product Name already exists ${prod.name}. It will not be added`,
@@ -147,7 +150,7 @@ export class ProductsRepository {
       const category = await this.categoryRepository.getCategoryByName(
         prod.category,
       );
-
+      console.log(category);
       if (!category) {
         console.log(
           `Category ID ${prod.category} not found for ${prod.name} . It will not be added`,

@@ -27,12 +27,12 @@ export class UsersService {
   //   return this.usersRepository.createUser(user);
   // }
 
-  modifyUserById(id: string, user: UserPutDTO) {
-    return this.usersRepository.putById(id, user);
+  modifyUserById(id: string, user: UserPutDTO, req) {
+    return this.usersRepository.putById(id, user, req);
   }
 
-  deleteUserById(id: string): Promise<string> {
-    return this.usersRepository.deleteById(id);
+  deleteUserById(id: string, req): Promise<string> {
+    return this.usersRepository.deleteById(id, req);
   }
 
   // ==================================================

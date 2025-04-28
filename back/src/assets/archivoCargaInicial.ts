@@ -91,6 +91,13 @@ export const prodCargaInicial = [
     category: 'mouse',
   },
   {
+    name: 'Acer Desktop Pro',
+    description: 'The best mouse in the world',
+    price: 39.99,
+    stock: 12,
+    category: 'desktop',
+  },
+  {
     name: 'SteelSeries Rival 3',
     description: 'The best mouse in the world',
     price: 29.99,

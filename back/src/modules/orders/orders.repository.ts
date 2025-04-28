@@ -1,5 +1,5 @@
 import { InjectRepository } from '@nestjs/typeorm';
-import { MoreThanOrEqual, Repository } from 'typeorm';
+import { In, MoreThanOrEqual, Repository } from 'typeorm';
 import {
   Injectable,
   NotFoundException,
@@ -48,7 +48,7 @@ export class OrdersRepository {
 
     return ordenConDetalles;
   }
-
+  //=======================================================================
   async addOrder(order: OrderDto, req): Promise<Order> {
     const { userId, products } = order;
 
@@ -64,9 +64,33 @@ export class OrdersRepository {
       throw new NotFoundException(`User not found for ${order.userId}`);
     }
 
-    //console.log(user);
-    const productos: Product[] = [];
+    const productsIds = products.map((prod) => prod.id);
+    const tieneDuplicados = new Set(productsIds).size !== products.length;
+    console.log('tiene duplicados', tieneDuplicados, products.length);
+    if (tieneDuplicados) {
+      console.log('¡Hay productos duplicados!');
+      throw new BadRequestException(
+        'Duplicated Products are not permitted in the order.',
+      );
+    }
+
+    const prodAContar = await this.productRepository.findBy({
+      id: In(productsIds),
+    });
+
+    // console.log('count', count);
+    // console.log('productos:', products.length);
+
+    if (prodAContar.length !== products.length) {
+      console.log('¡The Order has productsIds that are not existing!');
+      throw new BadRequestException(
+        'Some Products of the order dont exist!!!!',
+      );
+    }
+
     let total = 0;
+    const productos: Product[] = [];
+
     for (const prod of products) {
       const product = await this.productRepository.findOneBy({
         id: prod.id,

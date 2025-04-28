@@ -26,9 +26,9 @@ export class FileUploaderController {
   ) {}
 
   @Post('uploadImage/:prodId')
-  @ApiBearerAuth()
+  //@ApiBearerAuth()
   @UseInterceptors(FileInterceptor('image'))
-  @UseGuards(AuthGuard)
+  //@UseGuards(AuthGuard)
   async uploadProductImage(
     @Param('prodId', ParseUUIDPipe) prodId: string,
     @UploadedFile(

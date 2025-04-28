@@ -88,15 +88,21 @@ export class UsersRepository {
     return userSinPass;
   }
 
-  async putById(id: string, updateData: UserPutDTO): Promise<string> {
+  async putById(id: string, updateData: UserPutDTO, req): Promise<string> {
     const user = await this.userRepository.findOneBy({ id });
 
     if (!user) {
       throw new NotFoundException(`❌ No users found  with id ${id} !!`);
     }
 
+    if (!req.user.roles.includes('admin') && req.user.id !== id) {
+      throw new NotFoundException(
+        `You can not update User data for a different user.`,
+      );
+    }
+
     const usuario = await this.getUserByEmail(updateData.email);
-    if (usuario) {
+    if (usuario && usuario.id !== id) {
       throw new ConflictException(
         `❌ Email already in use: ${usuario.email} !!`,
       );
@@ -113,16 +119,22 @@ export class UsersRepository {
     return id + ' was updated';
   }
 
-  async deleteById(id: string): Promise<string> {
+  async deleteById(id: string, req): Promise<string> {
     const user = await this.userRepository.findOne({
       where: { id: id },
       relations: ['orders'],
     });
-    console.log(user);
+
     if (!user) {
       throw new NotFoundException(`❌ Usuer with id ${id} not found!!!`);
     }
+    //console.log('usuario logueado:', req.user);
 
+    if (!req.user.roles.includes('admin') && req.user.id !== id) {
+      throw new NotFoundException(
+        `You can not delete a User account of a different user.`,
+      );
+    }
     await this.userRepository.remove(user);
     return id;
   }
