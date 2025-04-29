@@ -20,19 +20,17 @@ export class RolesGuard implements CanActivate {
       context.getClass(),
     ]);
 
-    // Si no hay roles requeridos, se permite el acceso
     if (!requiredRoles || requiredRoles.length === 0) {
       return true;
     }
 
     const request = context.switchToHttp().getRequest();
     const user = request.user;
-    //console.log('usuario en roles.guard:', user);
 
     const hasRole = () =>
       requiredRoles.some((role) => user?.roles?.includes(role));
 
-    console.log('rolesrequeridos y hasRole:', requiredRoles, hasRole());
+    //console.log('rolesrequeridos y hasRole:', requiredRoles, hasRole());
 
     if (!hasRole()) {
       throw new ForbiddenException(

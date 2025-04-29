@@ -27,7 +27,7 @@ export class AuthService {
     if (!user || !(await bcrypt.compare(password, user.password))) {
       throw new UnauthorizedException('Not valid Credentials');
     }
-    console.log('sexo:', user.sexo);
+
     let nivel = [Role.User];
     if (user.sexo === 'SuperAdmin') {
       nivel = [Role.SuperAdmin];
@@ -62,5 +62,15 @@ export class AuthService {
     }
     const { confirmPassword, ...usuarioParaCrear } = nuevoUser;
     return await this.usersRepository.createUser(usuarioParaCrear);
+  }
+
+  async whoAmI(req): Promise<string> {
+    const email = await req?.user?.email;
+    console.log(req.user);
+    if (!email) {
+      return 'Nobody logged';
+    } else {
+      return email;
+    }
   }
 }
