@@ -21,7 +21,7 @@ export class Order {
   date: Date;
 
   @OneToOne(() => OrderDetail, { cascade: true })
-  @JoinColumn({ name: 'orderDetailId' }) // 👈 importante: esto define quién tiene la FK
+  @JoinColumn({ name: 'orderDetailId' })
   orderDetail: OrderDetail;
 
   @ManyToOne(() => User, (user) => user.orders, { onDelete: 'CASCADE' })

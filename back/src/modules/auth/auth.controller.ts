@@ -1,9 +1,18 @@
-import { Controller, Post, HttpCode, Body, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  HttpCode,
+  Body,
+  UseGuards,
+  Req,
+  Get,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { UserSignInDTO } from '../users/userSignIn.DTO';
 import { UserSignUpDTO } from '../users/userSignUp.DTO';
 import { User } from 'src/entities/users.entity';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { AuthGuard } from './auth.guards';
 //import { AuthGuard } from './auth.guards';
 
 @ApiTags('User creation (SignUP) and user login (SignIn)')
@@ -25,5 +34,15 @@ export class AuthController {
     @Body() user: UserSignUpDTO,
   ): Promise<Omit<User, 'password'>> {
     return this.authService.userSignUp(user);
+  }
+
+  @Get('whoami')
+  @HttpCode(201)
+  @ApiOperation({ summary: 'Who is it logged in' })
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  whoAmI(@Req() req) {
+    console.log('hola', req.user);
+    return req.user;
   }
 }

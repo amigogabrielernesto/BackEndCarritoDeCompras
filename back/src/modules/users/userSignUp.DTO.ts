@@ -19,7 +19,7 @@ export class UserSignUpDTO {
   })
   @ApiProperty({
     description: 'The name must have between 5 and 80 characteres',
-    example: 'gabriel',
+    example: 'Pablo Amigo',
   })
   name: string;
 
@@ -27,7 +27,7 @@ export class UserSignUpDTO {
   @IsNotEmpty({ message: 'The email is mandatory.' })
   @ApiProperty({
     description: 'The email must have a valid format',
-    example: 'amigogabrielernesto@example.com',
+    example: 'amigop@example.com',
   })
   email: string;
 
@@ -37,7 +37,7 @@ export class UserSignUpDTO {
   })
   @ApiProperty({
     description: 'The address should have between 3 and 80 characteres',
-    example: 'Belgrano 1485',
+    example: 'Fernandez y Noya ',
   })
   address: string;
 
@@ -46,7 +46,7 @@ export class UserSignUpDTO {
   @IsNotEmpty({ message: 'The phone number is mandatory.' })
   @ApiProperty({
     description: 'The phone number must be a number',
-    example: 44093627,
+    example: 34873627,
   })
   phone: number;
 
@@ -65,7 +65,7 @@ export class UserSignUpDTO {
   })
   @ApiProperty({
     description: 'The City field smust have between 5 and 20 characters',
-    example: 'Venado Tuerto',
+    example: 'Zarate',
   })
   city: string;
 
@@ -90,7 +90,7 @@ export class UserSignUpDTO {
   @ApiProperty({
     description:
       'It should have between 8 and 15 characteres, having at least one lowercase, one uppercase, one number and one special character (!@#$%^&*).',
-    example: 'TEmporal2025$$',
+    example: 'Clave123%%',
   })
   confirmPassword: string;
 
